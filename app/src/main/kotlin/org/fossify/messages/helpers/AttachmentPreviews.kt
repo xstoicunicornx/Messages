@@ -341,7 +341,7 @@ private fun formatMs(ms: Int): String {
     return "%d:%02d".format(minutes, seconds)
 }
 
-private fun getIconResourceForMimeType(mimeType: String) = when {
+internal fun getIconResourceForMimeType(mimeType: String) = when {
     mimeType.isAudioMimeType() -> R.drawable.ic_vector_audio_file
     mimeType.isCalendarMimeType() -> R.drawable.ic_calendar_month_vector
     mimeType.isPdfMimeType() -> R.drawable.ic_vector_pdf
