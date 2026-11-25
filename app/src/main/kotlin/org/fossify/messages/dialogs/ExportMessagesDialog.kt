@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.appcompat.app.AlertDialog
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.encodeToStream
 import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.getCurrentFormattedDateTime
 import org.fossify.commons.extensions.getProperPrimaryColor
@@ -20,6 +18,7 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.DialogExportMessagesBinding
 import org.fossify.messages.extensions.config
+import org.fossify.messages.helpers.MessagesBackupJson
 import org.fossify.messages.helpers.MessagesReader
 
 class ExportMessagesDialog(
@@ -84,7 +83,6 @@ class ExportMessagesDialog(
         }
     }
 
-    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     private fun export(uri: Uri) {
         ensureBackgroundThread {
             var success = false
@@ -98,10 +96,9 @@ class ExportMessagesDialog(
                         dismiss()
                         return@getMessagesToExport
                     }
-                    val json = Json { encodeDefaults = true }
                     activity.contentResolver.openOutputStream(uri)!!.buffered()
                         .use { outputStream ->
-                            json.encodeToStream(messagesToExport, outputStream)
+                            MessagesBackupJson.encode(messagesToExport, outputStream)
                         }
                     success = true
                     activity.toast(org.fossify.commons.R.string.exporting_successful)
