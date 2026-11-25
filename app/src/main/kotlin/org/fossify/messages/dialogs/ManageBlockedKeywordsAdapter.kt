@@ -68,7 +68,7 @@ class ManageBlockedKeywordsAdapter(
 
     override fun getItemCount() = blockedKeywords.size
 
-    private fun getSelectedItems() = blockedKeywords.filter { selectedKeys.contains(it.hashCode()) }
+    private fun getSelectedItems() = blockedKeywords.filterBySelectionKeys(selectedKeys)
 
     private fun setupView(view: View, blockedKeyword: String) {
         ItemManageBlockedKeywordBinding.bind(view).apply {
