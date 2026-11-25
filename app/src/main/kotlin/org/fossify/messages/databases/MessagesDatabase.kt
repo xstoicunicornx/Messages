@@ -48,6 +48,7 @@ abstract class MessagesDatabase : RoomDatabase() {
     companion object {
         private var db: MessagesDatabase? = null
 
+        @Suppress("SpreadOperator")
         fun getInstance(context: Context): MessagesDatabase {
             if (db == null) {
                 synchronized(MessagesDatabase::class) {
@@ -58,16 +59,7 @@ abstract class MessagesDatabase : RoomDatabase() {
                             name = "conversations.db"
                         )
                             .fallbackToDestructiveMigration()
-                            .addMigrations(MIGRATION_1_2)
-                            .addMigrations(MIGRATION_2_3)
-                            .addMigrations(MIGRATION_3_4)
-                            .addMigrations(MIGRATION_4_5)
-                            .addMigrations(MIGRATION_5_6)
-                            .addMigrations(MIGRATION_6_7)
-                            .addMigrations(MIGRATION_7_8)
-                            .addMigrations(MIGRATION_8_9)
-                            .addMigrations(MIGRATION_9_10)
-                            .addMigrations(MIGRATION_10_11)
+                            .addMigrations(*ALL_MIGRATIONS)
                             .build()
                     }
                 }
@@ -174,5 +166,19 @@ abstract class MessagesDatabase : RoomDatabase() {
                 )
             }
         }
+
+        // Declared after the migrations so they are initialized when this array is built.
+        internal val ALL_MIGRATIONS = arrayOf<Migration>(
+            MIGRATION_1_2,
+            MIGRATION_2_3,
+            MIGRATION_3_4,
+            MIGRATION_4_5,
+            MIGRATION_5_6,
+            MIGRATION_6_7,
+            MIGRATION_7_8,
+            MIGRATION_8_9,
+            MIGRATION_9_10,
+            MIGRATION_10_11,
+        )
     }
 }
