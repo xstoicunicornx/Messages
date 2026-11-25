@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import androidx.annotation.VisibleForTesting
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.conversationsDB
@@ -44,7 +45,8 @@ class ScheduledMessageReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handleIntent(context: Context, intent: Intent) {
+    @VisibleForTesting
+    internal fun handleIntent(context: Context, intent: Intent) {
         val threadId = intent.getLongExtra(THREAD_ID, 0L)
         val messageId = intent.getLongExtra(SCHEDULED_MESSAGE_ID, 0L)
         val message = try {

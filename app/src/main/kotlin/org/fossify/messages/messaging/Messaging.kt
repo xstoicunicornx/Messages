@@ -35,6 +35,16 @@ fun Context.isLongMmsMessage(text: String, settings: Settings = getSendMessageSe
     return numPages > settings.sendLongAsMmsAfter && settings.sendLongAsMms
 }
 
+fun Context.shouldSendAsMms(
+    text: String,
+    addresses: List<String>,
+    attachments: List<Attachment>,
+    settings: Settings
+): Boolean {
+    return attachments.isNotEmpty() || isLongMmsMessage(text, settings)
+            || addresses.size > 1 && settings.group
+}
+
 /** Sends the message using the in-app SmsManager API wrappers if it's an SMS or using android-smsmms for MMS. */
 fun Context.sendMessageCompat(
     text: String,
@@ -49,8 +59,7 @@ fun Context.sendMessageCompat(
     }
 
     val messagingUtils = messagingUtils
-    val isMms = attachments.isNotEmpty() || isLongMmsMessage(text, settings)
-            || addresses.size > 1 && settings.group
+    val isMms = shouldSendAsMms(text, addresses, attachments, settings)
     if (isMms) {
         // we send all MMS attachments separately to reduces the chances of hitting provider MMS limit.
         if (attachments.isNotEmpty()) {

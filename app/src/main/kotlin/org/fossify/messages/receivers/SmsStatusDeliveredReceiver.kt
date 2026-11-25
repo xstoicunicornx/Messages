@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Telephony.Sms
+import androidx.annotation.VisibleForTesting
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.messagingUtils
@@ -25,30 +26,7 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
             status = smsMessage.status
             // Simple matching up CDMA status with GSM status.
             if ("3gpp2" == format) {
-                val errorClass = status shr 24 and 0x03
-                val statusCode = status shr 16 and 0x3f
-                status = when (errorClass) {
-                    0 -> {
-                        if (statusCode == 0x02 /*STATUS_DELIVERED*/) {
-                            Sms.STATUS_COMPLETE
-                        } else {
-                            Sms.STATUS_PENDING
-                        }
-                    }
-
-                    2 -> {
-                        // TODO: Need to check whether SC still trying to deliver the SMS to destination and will send the report again?
-                        Sms.STATUS_PENDING
-                    }
-
-                    3 -> {
-                        Sms.STATUS_FAILED
-                    }
-
-                    else -> {
-                        Sms.STATUS_PENDING
-                    }
-                }
+                status = cdmaStatusToSmsStatus(status)
             }
         } catch (e: NullPointerException) {
             // Sometimes, SmsMessage.mWrappedSmsMessage is null causing NPE when we access
@@ -57,6 +35,34 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
         }
 
         updateSmsStatusAndDateSent(context, messageUri, System.currentTimeMillis())
+    }
+
+    @VisibleForTesting
+    internal fun cdmaStatusToSmsStatus(cdmaStatus: Int): Int {
+        val errorClass = cdmaStatus shr 24 and 0x03
+        val statusCode = cdmaStatus shr 16 and 0x3f
+        return when (errorClass) {
+            0 -> {
+                if (statusCode == 0x02 /*STATUS_DELIVERED*/) {
+                    Sms.STATUS_COMPLETE
+                } else {
+                    Sms.STATUS_PENDING
+                }
+            }
+
+            2 -> {
+                // TODO: Need to check whether SC still trying to deliver the SMS to destination and will send the report again?
+                Sms.STATUS_PENDING
+            }
+
+            3 -> {
+                Sms.STATUS_FAILED
+            }
+
+            else -> {
+                Sms.STATUS_PENDING
+            }
+        }
     }
 
     private fun updateSmsStatusAndDateSent(context: Context, messageUri: Uri?, timeSentInMillis: Long = -1L) {
