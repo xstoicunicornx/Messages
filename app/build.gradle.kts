@@ -92,6 +92,16 @@ android {
 
     sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
+        getByName("test").java.directories.add("src/test/kotlin")
+        // Lets MigrationTestHelper read the exported Room schemas in unit tests.
+        getByName("test").assets.directories.add("$projectDir/schemas")
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = false
+        }
     }
 
     compileOptions {
@@ -153,4 +163,6 @@ dependencies {
     implementation(libs.bundles.room)
     ksp(libs.androidx.room.compiler)
     detektPlugins(libs.compose.detekt)
+
+    testImplementation(libs.bundles.unit.test)
 }
