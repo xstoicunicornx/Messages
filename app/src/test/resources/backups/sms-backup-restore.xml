@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<!--File Created By SMS Backup & Restore v10.20.002 on 02/01/2024 10:00:00-->
+<?xml-stylesheet type="text/xsl" href="sms.xsl"?>
+<smses count="2" backup_set="6b0a7e44-1d2c-4f7e-9d43-0f6f5c0e1a11" backup_date="1704189600000" type="full">
+  <sms protocol="0" address="+15551234567" date="1704100000000" type="1" subject="null" body="Hello &amp; welcome 👋&#10;Line two &lt;3" toa="null" sc_toa="null" service_center="+15550000000" read="1" status="-1" locked="0" date_sent="1704099990000" sub_id="1" readable_date="Jan 1, 2024 9:06:40 AM" contact_name="Alice" />
+  <sms protocol="0" address="+15557654321" date="1704200000000" type="2" subject="null" body="" toa="null" sc_toa="null" service_center="null" read="1" status="-1" locked="1" date_sent="0" sub_id="1" readable_date="Jan 2, 2024 12:53:20 PM" contact_name="Bob" />
+</smses>

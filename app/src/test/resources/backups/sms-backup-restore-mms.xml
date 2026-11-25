@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<!--File Created By SMS Backup & Restore v10.20.002 on 02/01/2024 10:00:00-->
+<?xml-stylesheet type="text/xsl" href="sms.xsl"?>
+<smses count="3" backup_set="6b0a7e44-1d2c-4f7e-9d43-0f6f5c0e1a11" backup_date="1704189600000" type="full">
+  <sms protocol="0" address="+15551234567" date="1704100000000" type="1" subject="null" body="Hello &amp; welcome 👋&#10;Line two &lt;3" toa="null" sc_toa="null" service_center="+15550000000" read="1" status="-1" locked="0" date_sent="1704099990000" sub_id="1" readable_date="Jan 1, 2024 9:06:40 AM" contact_name="Alice" />
+  <mms date="1704100500000" rr="129" sub="null" ct_t="application/vnd.wap.multipart.related" read_status="null" seen="1" msg_box="1" address="+15551234567" sub_cs="null" resp_st="null" retr_st="null" d_tm="null" text_only="1" exp="null" locked="0" m_id="mid-1" st="null" retr_txt_cs="null" retr_txt="null" creator="com.google.android.apps.messaging" date_sent="1704100490000" read="1" m_size="null" rpt_a="null" ct_cls="null" pri="null" sub_id="1" tr_id="tr-1" resp_txt="null" ct_l="null" m_cls="personal" d_rpt="129" v="18" _id="42" m_type="132" readable_date="Jan 1, 2024 9:15:00 AM" contact_name="Alice">
+    <parts>
+      <part seq="-1" ct="application/smil" name="null" chset="null" cd="null" fn="null" cid="&lt;smil&gt;" cl="smil.xml" ctt_s="null" ctt_t="null" text="&lt;smil&gt;&lt;/smil&gt;" />
+      <part seq="0" ct="text/plain" name="null" chset="106" cd="null" fn="null" cid="&lt;text_0&gt;" cl="text_0.txt" ctt_s="null" ctt_t="null" text="An MMS" />
+    </parts>
+    <addrs>
+      <addr address="+15551234567" type="137" charset="106" />
+      <addr address="insert-address-token" type="151" charset="106" />
+    </addrs>
+  </mms>
+  <sms protocol="0" address="+15557654321" date="1704200000000" type="2" subject="null" body="" toa="null" sc_toa="null" service_center="null" read="1" status="-1" locked="1" date_sent="0" sub_id="1" readable_date="Jan 2, 2024 12:53:20 PM" contact_name="Bob" />
+</smses>

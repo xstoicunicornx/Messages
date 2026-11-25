@@ -1,0 +1,84 @@
+[
+  {
+    "subscriptionId": 3,
+    "address": "+15551234567",
+    "body": "Grüße ✓ \"quoted\"\nnew line",
+    "date": 1704100000000,
+    "dateSent": 1704099990000,
+    "locked": 1,
+    "protocol": "0",
+    "read": 1,
+    "status": -1,
+    "type": 1,
+    "serviceCenter": "+15550000000",
+    "backupType": "sms"
+  },
+  {
+    "subscriptionId": -1,
+    "address": "+15557654321",
+    "body": null,
+    "date": 1704200000000,
+    "dateSent": 0,
+    "locked": 0,
+    "protocol": null,
+    "read": 0,
+    "status": 0,
+    "type": 2,
+    "serviceCenter": null,
+    "backupType": "sms"
+  },
+  {
+    "creator": "org.fossify.messages",
+    "contentType": "application/vnd.wap.multipart.related",
+    "deliveryReport": 129,
+    "date": 1704100500,
+    "dateSent": 1704100490,
+    "locked": 0,
+    "messageType": 128,
+    "messageBox": 2,
+    "read": 1,
+    "readReport": 129,
+    "seen": 1,
+    "textOnly": 0,
+    "status": null,
+    "subject": "Photos",
+    "subjectCharSet": "106",
+    "subscriptionId": 1,
+    "transactionId": "T18c9a",
+    "addresses": [
+      { "address": "insert-address-token", "type": 137, "charset": 106 },
+      { "address": "+15557654321", "type": 151, "charset": 106 }
+    ],
+    "parts": [
+      {
+        "contentDisposition": null,
+        "charset": "106",
+        "contentId": "<text_0>",
+        "contentLocation": "text_0.txt",
+        "contentType": "text/plain",
+        "ctStart": null,
+        "ctType": null,
+        "filename": null,
+        "name": null,
+        "sequenceOrder": 0,
+        "text": "Look 📷",
+        "data": ""
+      },
+      {
+        "contentDisposition": "attachment",
+        "charset": null,
+        "contentId": "<image_0>",
+        "contentLocation": "image_0.png",
+        "contentType": "image/png",
+        "ctStart": null,
+        "ctType": null,
+        "filename": "image_0.png",
+        "name": "image_0.png",
+        "sequenceOrder": 1,
+        "text": null,
+        "data": "iVBORw0KGgo=\n"
+      }
+    ],
+    "backupType": "mms"
+  }
+]
