@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager.IMPORTANCE_HIGH
-import android.app.NotificationManager.IMPORTANCE_LOW
+import android.app.NotificationManager.IMPORTANCE_NONE
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -253,12 +253,12 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
-    // Starts silent. Once created, the user controls sound, vibration and importance from system settings.
+    // Starts with notifications off. Once created, the user controls them from system settings.
     fun createUnknownSendersChannel() {
         NotificationChannel(
             UNKNOWN_SENDERS_NOTIFICATION_CHANNEL_ID,
             context.getString(R.string.channel_unknown_senders),
-            IMPORTANCE_LOW
+            IMPORTANCE_NONE
         ).apply {
             description = context.getString(R.string.channel_unknown_senders_description)
             setBypassDnd(false)
