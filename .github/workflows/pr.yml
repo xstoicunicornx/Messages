@@ -11,3 +11,7 @@ permissions:
 jobs:
     call-pr-workflow:
         uses: FossifyOrg/.github/.github/workflows/pr.yml@main
+        with:
+            # Unit tests run in unit-tests.yml. The shared workflow has no input
+            # to skip its test job, so point it at a no-op task instead.
+            test_task: ":app:help"
