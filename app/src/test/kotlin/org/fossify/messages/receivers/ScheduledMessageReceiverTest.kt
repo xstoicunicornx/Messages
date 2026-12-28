@@ -165,7 +165,8 @@ class ScheduledMessageReceiverTest {
     @Test
     fun `keeps a real conversation after sending`() {
         val threadId = 42L
-        store(scheduledMessage(id = messageId, millis = System.currentTimeMillis(), threadId = threadId), temporaryThread = false)
+        val message = scheduledMessage(id = messageId, millis = System.currentTimeMillis(), threadId = threadId)
+        store(message, temporaryThread = false)
         runOffMainThread {
             context.conversationsDB.insertOrUpdate(
                 Conversation(
