@@ -11,6 +11,9 @@ import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.PresentationTestFixtures.contact
 import org.fossify.messages.helpers.SenderLookupCache
+import org.fossify.messages.messaging.resetMessagesDatabase
+import org.fossify.messages.messaging.runOffMainThread
+import org.fossify.messages.messaging.scheduledMessage
 import org.fossify.messages.models.Conversation
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -40,11 +43,20 @@ class UnknownSendersTest {
         context.config.silenceUnknownSenders = false
         context.config.knownSenders = emptySet()
         context.baseConfig.blockUnknownNumbers = false
+        resetMessagesDatabase()
     }
 
     @After
     fun tearDown() {
         SenderLookupCache.clear()
+        resetMessagesDatabase()
+    }
+
+    private fun schedule(id: Long, threadId: Long, recipient: String) = runOffMainThread {
+        context.messagesDB.insertOrUpdate(
+            scheduledMessage(id = id, millis = System.currentTimeMillis() + 60_000, threadId = threadId)
+                .copy(participants = arrayListOf(contact(recipient, recipient)))
+        )
     }
 
     private fun grantContactsPermission(granted: Boolean) {
@@ -60,7 +72,7 @@ class UnknownSendersTest {
         vararg numbers: String,
         privateContacts: List<SimpleContact> = noPrivateContacts,
         useCache: Boolean = true,
-    ) = context.isUnknownThread(threadId, numbers.toList(), privateContacts, useCache)
+    ) = runOffMainThread { context.isUnknownThread(threadId, numbers.toList(), privateContacts, useCache) }
 
     private fun conversation(threadId: Long, phoneNumber: String, isGroup: Boolean = false, read: Boolean = true) =
         Conversation(
@@ -113,12 +125,14 @@ class UnknownSendersTest {
             .forEachIndexed { index, type ->
                 val thread = 100L + index
                 providers.addSms(thread, type)
-                assertFalse("sms type $type", context.isUnknownThread(thread, listOf(stranger), noPrivateContacts))
+                val unknown = runOffMainThread { context.isUnknownThread(thread, listOf(stranger), noPrivateContacts) }
+                assertFalse("sms type $type", unknown)
             }
         listOf(Mms.MESSAGE_BOX_SENT, Mms.MESSAGE_BOX_OUTBOX, Mms.MESSAGE_BOX_FAILED).forEachIndexed { index, box ->
             val thread = 200L + index
             providers.addMms(thread, box)
-            assertFalse("mms box $box", context.isUnknownThread(thread, listOf(stranger), noPrivateContacts))
+            val unknown = runOffMainThread { context.isUnknownThread(thread, listOf(stranger), noPrivateContacts) }
+            assertFalse("mms box $box", unknown)
         }
     }
 
@@ -192,7 +206,7 @@ class UnknownSendersTest {
             conversation(4L, "+15550100004"),
         )
 
-        val (known, unknown) = context.partitionUnknownConversations(conversations)
+        val (known, unknown) = runOffMainThread { context.partitionUnknownConversations(conversations) }
 
         assertEquals(listOf(2L, 3L), known.map { it.threadId })
         assertEquals(listOf(1L, 4L), unknown.map { it.threadId })
@@ -210,27 +224,27 @@ class UnknownSendersTest {
 
     @Test
     fun `senders are not silenced when the setting is off`() {
-        assertFalse(context.shouldSilenceSender(stranger, threadId))
+        assertFalse(runOffMainThread { context.shouldSilenceSender(stranger, threadId) })
     }
 
     @Test
     fun `unknown senders are silenced when the setting is on`() {
         context.config.silenceUnknownSenders = true
-        assertTrue(context.shouldSilenceSender(stranger, threadId))
+        assertTrue(runOffMainThread { context.shouldSilenceSender(stranger, threadId) })
     }
 
     @Test
     fun `contacts are not silenced`() {
         context.config.silenceUnknownSenders = true
         providers.addContact(friend)
-        assertFalse(context.shouldSilenceSender(friend, threadId))
+        assertFalse(runOffMainThread { context.shouldSilenceSender(friend, threadId) })
     }
 
     @Test
     fun `blocking unknown numbers takes precedence over silencing`() {
         context.config.silenceUnknownSenders = true
         context.baseConfig.blockUnknownNumbers = true
-        assertFalse(context.shouldSilenceSender(stranger, threadId))
+        assertFalse(runOffMainThread { context.shouldSilenceSender(stranger, threadId) })
     }
 
     @Test
@@ -238,7 +252,7 @@ class UnknownSendersTest {
         context.config.silenceUnknownSenders = true
         providers.addContact(friend)
         providers.addThread(threadId, stranger, friend)
-        assertFalse(context.shouldSilenceSender(stranger, threadId))
+        assertFalse(runOffMainThread { context.shouldSilenceSender(stranger, threadId) })
     }
 
     @Test
@@ -247,14 +261,14 @@ class UnknownSendersTest {
         assertTrue(isUnknown(stranger))
         providers.addContact(stranger)
 
-        assertFalse(context.shouldSilenceSender(stranger, threadId))
+        assertFalse(runOffMainThread { context.shouldSilenceSender(stranger, threadId) })
     }
 
     @Test
     fun `a chat is an unknown sender thread when its participants are unknown`() {
         context.config.silenceUnknownSenders = true
         providers.addThread(threadId, stranger)
-        assertTrue(context.isUnknownSenderThread(threadId))
+        assertTrue(runOffMainThread { context.isUnknownSenderThread(threadId) })
     }
 
     @Test
@@ -262,8 +276,8 @@ class UnknownSendersTest {
         context.config.silenceUnknownSenders = true
         providers.addContact(friend)
         providers.addThread(threadId, stranger, friend)
-        assertFalse(context.isUnknownSenderThread(threadId))
-        assertFalse(context.isUnknownSenderThread(404L))
+        assertFalse(runOffMainThread { context.isUnknownSenderThread(threadId) })
+        assertFalse(runOffMainThread { context.isUnknownSenderThread(404L) })
     }
 
     @Test
@@ -271,19 +285,19 @@ class UnknownSendersTest {
         context.config.silenceUnknownSenders = true
         context.config.knownSenders = setOf(friend)
         providers.addThread(threadId, stranger, "+15550100003")
-        assertTrue(context.isUnknownSenderThread(threadId))
+        assertTrue(runOffMainThread { context.isUnknownSenderThread(threadId) })
 
         context.moveToKnownSenders(context.getThreadNumbers(threadId))
 
         assertEquals(setOf(friend, stranger, "+15550100003"), context.config.knownSenders)
-        assertFalse(context.isUnknownSenderThread(threadId))
+        assertFalse(runOffMainThread { context.isUnknownSenderThread(threadId) })
     }
 
     @Test
     fun `with the setting off no conversation is filtered out`() {
         val conversations = listOf(conversation(1L, stranger), conversation(2L, "+15550100004"))
 
-        val (known, unknown) = context.partitionUnknownConversations(conversations)
+        val (known, unknown) = runOffMainThread { context.partitionUnknownConversations(conversations) }
 
         assertEquals(listOf(1L, 2L), known.map { it.threadId })
         assertTrue(unknown.isEmpty())
@@ -292,6 +306,33 @@ class UnknownSendersTest {
     @Test
     fun `with the setting off no chat is an unknown sender thread`() {
         providers.addThread(threadId, stranger)
-        assertFalse(context.isUnknownSenderThread(threadId))
+        assertFalse(runOffMainThread { context.isUnknownSenderThread(threadId) })
+    }
+
+    @Test
+    fun `a pending scheduled message to a number makes its chat known`() {
+        context.config.silenceUnknownSenders = true
+        // a new chat's scheduled message lives in a temporary thread named after the message id
+        schedule(id = 900L, threadId = 900L, recipient = stranger)
+
+        val conversations = listOf(conversation(900L, stranger))
+        val (known, unknown) = runOffMainThread { context.partitionUnknownConversations(conversations) }
+
+        assertEquals(listOf(900L), known.map { it.threadId })
+        assertTrue(unknown.isEmpty())
+    }
+
+    @Test
+    fun `replies are not silenced while a scheduled message to that number is pending`() {
+        context.config.silenceUnknownSenders = true
+        // the reply arrives in the real thread, not the temporary one the scheduled message is in
+        schedule(id = 900L, threadId = 900L, recipient = "(555) 010-0001")
+        assertFalse(runOffMainThread { context.shouldSilenceSender(stranger, threadId) })
+    }
+
+    @Test
+    fun `a scheduled message to someone else does not make a number known`() {
+        schedule(id = 900L, threadId = 900L, recipient = friend)
+        assertTrue(isUnknown(stranger))
     }
 }

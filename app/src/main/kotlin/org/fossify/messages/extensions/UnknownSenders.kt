@@ -61,9 +61,9 @@ fun Context.hasSentMessageInThread(threadId: Long): Boolean {
     )
 }
 
-// A thread is unknown when no participant is a contact or a known sender and we never sent a message in it, so a
-// group conversation is known if any participant is. An undetermined lookup (e.g. no contacts permission) is never
-// unknown.
+// A thread is unknown when no participant is a contact or a known sender, we never sent a message in it and no
+// scheduled message is waiting to go to one of them. So a group conversation is known if any participant is. An
+// undetermined lookup (e.g. no contacts permission) is never unknown.
 fun Context.isUnknownThread(
     threadId: Long,
     numbers: List<String>,
@@ -81,7 +81,12 @@ fun Context.isUnknownThread(
     }
 
     if (!results.all { it == ContactLookupResult.NotFound }) return false
-    return !hasSentMessageInThread(threadId)
+    if (hasSentMessageInThread(threadId)) return false
+
+    // Scheduled messages live only in the app's database, often under a temporary thread id, so match
+    // them by recipient: a pending scheduled message to a number counts as having texted it.
+    val scheduledRecipients = messagesDB.getAllScheduledMessages().flatMap { it.participants.getAddresses() }
+    return scheduledRecipients.none { recipient -> numbers.any { PhoneNumberUtils.compare(it, recipient) } }
 }
 
 // Always does a fresh lookup, since contacts may have changed since the lists were loaded.
