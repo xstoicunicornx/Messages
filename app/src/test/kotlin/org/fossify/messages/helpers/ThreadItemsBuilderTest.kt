@@ -17,7 +17,7 @@ class ThreadItemsBuilderTest {
     private fun build(vararg messages: Message) = buildThreadItems(messages.toList(), sims).map {
         when (it) {
             is ThreadDateTime -> "date:${it.date}:${it.simID}"
-            is ThreadError -> "error:${it.messageId}:${it.messageText}"
+            is ThreadError -> "error:${it.messageId}:${it.messageText}:${it.isMMS}"
             is ThreadSending -> "sending:${it.messageId}"
             is ThreadSent -> "sent:${it.messageId}:${it.delivered}"
             is Message -> "msg:${it.id}"
@@ -94,7 +94,7 @@ class ThreadItemsBuilderTest {
     @Test
     fun `failed and outgoing messages are followed by their status items`() {
         assertEquals(
-            listOf("date:1000:1", "msg:1", "error:1:body 1", "msg:2", "sending:2", "msg:3"),
+            listOf("date:1000:1", "msg:1", "error:1:body 1:false", "msg:2", "sending:2", "msg:3"),
             build(
                 message(1, date = 1000, type = Telephony.Sms.MESSAGE_TYPE_FAILED),
                 message(2, date = 1001, type = Telephony.Sms.MESSAGE_TYPE_OUTBOX),

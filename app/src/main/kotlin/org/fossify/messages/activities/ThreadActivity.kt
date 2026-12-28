@@ -222,6 +222,7 @@ class ThreadActivity : SimpleActivity() {
     private var isScheduledMessage: Boolean = false
     private var isGroupMessageConfirmationVisible = false
     private var messageToResend: Long? = null
+    private var messageToResendIsMms = false
     private var scheduledMessage: Message? = null
     private lateinit var scheduledDateTime: DateTime
 
@@ -689,6 +690,7 @@ class ThreadActivity : SimpleActivity() {
             any is ThreadError -> {
                 binding.messageHolder.threadTypeMessage.setText(any.messageText)
                 messageToResend = any.messageId
+                messageToResendIsMms = any.isMMS
             }
         }
     }
@@ -1631,7 +1633,7 @@ class ThreadActivity : SimpleActivity() {
 
         try {
             refreshedSinceSent = false
-            sendMessageCompat(text, addresses, subscriptionId, attachments, messageToResend)
+            sendMessageCompat(text, addresses, subscriptionId, attachments, messageToResend, messageToResendIsMms)
             ensureBackgroundThread {
                 val existingMessages = messages.toSortedMessages()
                 val messages = getMessages(threadId, limit = maxOf(1, attachments.size))

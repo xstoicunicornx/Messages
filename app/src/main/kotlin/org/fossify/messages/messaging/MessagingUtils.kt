@@ -159,7 +159,8 @@ class MessagingUtils(val context: Context) {
         addresses: List<String>,
         attachment: Attachment?,
         settings: Settings,
-        messageId: Long? = null
+        messageId: Long? = null,
+        messageIsMms: Boolean = true,
     ) {
         val transaction = Transaction(context, settings)
         val message = Message(text, addresses.toTypedArray())
@@ -186,6 +187,7 @@ class MessagingUtils(val context: Context) {
 
         val mmsSentIntent = Intent(context, MmsSentReceiver::class.java)
         mmsSentIntent.putExtra(MmsSentReceiver.EXTRA_ORIGINAL_RESENT_MESSAGE_ID, messageId)
+        mmsSentIntent.putExtra(MmsSentReceiver.EXTRA_ORIGINAL_RESENT_MESSAGE_IS_MMS, messageIsMms)
         transaction.setExplicitBroadcastForSentMms(mmsSentIntent)
 
         try {

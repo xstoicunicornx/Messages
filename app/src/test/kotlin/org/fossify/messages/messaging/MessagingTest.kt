@@ -6,6 +6,7 @@ import android.content.Context
 import android.database.Cursor
 import android.net.Uri
 import android.os.Looper
+import android.provider.Telephony.Mms
 import android.provider.Telephony.Sms
 import android.telephony.SmsManager
 import androidx.test.core.app.ApplicationProvider
@@ -158,6 +159,38 @@ class MessagingTest {
 
         assertEquals(context.getString(R.string.unable_to_save_message), ShadowToast.getTextOfLatestToast())
         assertNull(smsManager.lastSentMultipartTextMessageParams)
+    }
+
+    private fun resend(messageId: Long, messageIsMms: Boolean) {
+        runOffMainThread {
+            context.sendMessageCompat("retry", listOf("5551234"), subId, emptyList(), messageId, messageIsMms)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun `resending a failed sms as sms reuses its row`() {
+        resend(messageId = 3L, messageIsMms = false)
+
+        @Suppress("DEPRECATION")
+        val update = resolver.updateStatements.single()
+        assertEquals(Sms.CONTENT_URI, update.uri)
+        assertEquals(listOf("3"), update.selectionArgs.toList())
+        @Suppress("DEPRECATION")
+        assertTrue(resolver.deleteStatements.isEmpty())
+    }
+
+    @Test
+    fun `resending a failed mms as sms leaves the sms with that id alone and deletes the mms`() {
+        resend(messageId = 3L, messageIsMms = true)
+
+        @Suppress("DEPRECATION")
+        assertTrue(resolver.updateStatements.isEmpty())
+        assertEquals("retry", smsInserts().single().getAsString(Sms.BODY))
+        @Suppress("DEPRECATION")
+        val delete = resolver.deleteStatements.single()
+        assertEquals(Mms.CONTENT_URI, delete.uri)
+        assertEquals(listOf("3"), delete.selectionArgs.toList())
     }
 
     @Test

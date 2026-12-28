@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Looper
 import android.provider.Telephony.Mms
+import android.provider.Telephony.Sms
 import android.telephony.SmsManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -86,6 +87,19 @@ class MmsSentReceiverTest {
         @Suppress("DEPRECATION")
         val delete = resolver.deleteStatements.single()
         assertEquals(Mms.CONTENT_URI, delete.uri)
+        assertEquals(listOf("3"), delete.selectionArgs.toList())
+    }
+
+    @Test
+    fun `failed sms resent as mms deletes the original sms`() {
+        val intent = sentIntent()
+            .putExtra(MmsSentReceiver.EXTRA_ORIGINAL_RESENT_MESSAGE_ID, 3L)
+            .putExtra(MmsSentReceiver.EXTRA_ORIGINAL_RESENT_MESSAGE_IS_MMS, false)
+        receive(intent, Activity.RESULT_OK)
+
+        @Suppress("DEPRECATION")
+        val delete = resolver.deleteStatements.single()
+        assertEquals(Sms.CONTENT_URI, delete.uri)
         assertEquals(listOf("3"), delete.selectionArgs.toList())
     }
 

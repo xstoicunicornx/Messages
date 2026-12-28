@@ -23,6 +23,7 @@ class MmsSentReceiver : SendStatusReceiver() {
     override fun updateAndroidDatabase(context: Context, intent: Intent, receiverResultCode: Int) {
         val uri = Uri.parse(intent.getStringExtra(EXTRA_CONTENT_URI))
         val originalResentMessageId = intent.getLongExtra(EXTRA_ORIGINAL_RESENT_MESSAGE_ID, -1L)
+        val originalResentMessageIsMms = intent.getBooleanExtra(EXTRA_ORIGINAL_RESENT_MESSAGE_IS_MMS, true)
         val messageBox = if (receiverResultCode == Activity.RESULT_OK) {
             Telephony.Mms.MESSAGE_BOX_SENT
         } else {
@@ -47,7 +48,7 @@ class MmsSentReceiver : SendStatusReceiver() {
 
         // In case of resent message, delete original to prevent duplication
         if (originalResentMessageId != -1L) {
-            context.deleteMessage(originalResentMessageId, true)
+            context.deleteMessage(originalResentMessageId, originalResentMessageIsMms)
         }
 
         val filePath = intent.getStringExtra(EXTRA_FILE_PATH)
@@ -65,5 +66,6 @@ class MmsSentReceiver : SendStatusReceiver() {
         private const val EXTRA_CONTENT_URI = "content_uri"
         private const val EXTRA_FILE_PATH = "file_path"
         const val EXTRA_ORIGINAL_RESENT_MESSAGE_ID = "original_message_id"
+        const val EXTRA_ORIGINAL_RESENT_MESSAGE_IS_MMS = "original_message_is_mms"
     }
 }

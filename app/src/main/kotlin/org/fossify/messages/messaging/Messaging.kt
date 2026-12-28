@@ -10,6 +10,7 @@ import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.shortcutHelper
@@ -45,13 +46,17 @@ fun Context.shouldSendAsMms(
             || addresses.distinct().size > 1 && settings.group
 }
 
-/** Sends the message using the in-app SmsManager API wrappers if it's an SMS or using android-smsmms for MMS. */
+/**
+ * Sends the message using the in-app SmsManager API wrappers if it's an SMS or using android-smsmms for MMS.
+ * [messageId] is a failed message being resent, and [messageIsMms] says which provider table it is in.
+ */
 fun Context.sendMessageCompat(
     text: String,
     addresses: List<String>,
     subId: Int?,
     attachments: List<Attachment>,
-    messageId: Long? = null
+    messageId: Long? = null,
+    messageIsMms: Boolean = false,
 ) {
     val settings = getSendMessageSettings()
     if (subId != null) {
@@ -67,14 +72,14 @@ fun Context.sendMessageCompat(
             if (attachments.size > 1) {
                 for (i in 0 until lastIndex) {
                     val attachment = attachments[i]
-                    messagingUtils.sendMmsMessage("", addresses, attachment, settings, messageId)
+                    messagingUtils.sendMmsMessage("", addresses, attachment, settings, messageId, messageIsMms)
                 }
             }
 
             val lastAttachment = attachments[lastIndex]
-            messagingUtils.sendMmsMessage(text, addresses, lastAttachment, settings, messageId)
+            messagingUtils.sendMmsMessage(text, addresses, lastAttachment, settings, messageId, messageIsMms)
         } else {
-            messagingUtils.sendMmsMessage(text, addresses, null, settings, messageId)
+            messagingUtils.sendMmsMessage(text, addresses, null, settings, messageId, messageIsMms)
         }
     } else {
         try {
@@ -83,8 +88,12 @@ fun Context.sendMessageCompat(
                 addresses = addresses.toSet(),
                 subId = settings.subscriptionId,
                 requireDeliveryReport = settings.deliveryReports,
-                messageId = messageId
+                // an MMS id names a row in the MMS table, so the SMS gets a new row instead
+                messageId = messageId.takeUnless { messageIsMms }
             )
+            if (messageId != null && messageIsMms) {
+                deleteMessage(messageId, true)
+            }
         } catch (e: SmsException) {
             when (e.errorCode) {
                 EMPTY_DESTINATION_ADDRESS -> toast(

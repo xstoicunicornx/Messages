@@ -33,7 +33,7 @@ fun buildThreadItems(
         items.add(message)
 
         if (message.type == Telephony.Sms.MESSAGE_TYPE_FAILED) {
-            items.add(ThreadError(message.id, message.body))
+            items.add(ThreadError(message.id, message.body, message.isMMS))
         }
 
         if (message.type == Telephony.Sms.MESSAGE_TYPE_OUTBOX) {
