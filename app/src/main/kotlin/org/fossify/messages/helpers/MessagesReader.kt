@@ -218,7 +218,7 @@ class MessagesReader(private val context: Context) {
             val sequenceOrder = cursor.getIntValue(Mms.Part.SEQ)
             val text = cursor.getStringValueOrNull(Mms.Part.TEXT)
             val data = when {
-                contentType.startsWith("text/") -> {
+                contentType.startsWith("text/", ignoreCase = true) -> {
                     usePart(partId) { stream ->
                         stream.readBytes().toString(Charsets.UTF_8)
                     }

@@ -53,4 +53,9 @@ data class MmsPart(
     fun isNonText(): Boolean {
         return !(text != null || contentType.lowercase().startsWith("text") || contentType.lowercase() == "application/smil")
     }
+
+    /** A text part stored in a file rather than the text column, e.g. a text/x-vCard attachment. */
+    fun isTextFile(): Boolean {
+        return text == null && contentType.startsWith("text/", ignoreCase = true) && !data.isNullOrEmpty()
+    }
 }

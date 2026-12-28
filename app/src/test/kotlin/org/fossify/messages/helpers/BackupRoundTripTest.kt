@@ -22,7 +22,6 @@ import org.fossify.messages.models.MmsBackup
 import org.fossify.messages.models.SmsBackup
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
@@ -148,7 +147,6 @@ class BackupRoundTripTest {
         assertEquals(4, target.rows(ADDR_TABLE).size)
     }
 
-    @Ignore("BUG: text attachments stored as files (e.g. text/x-vCard) are exported but never written on import")
     @Test
     fun `vcard attachments survive export and import`() {
         val vCard = "BEGIN:VCARD\nVERSION:3.0\nFN:Zoë\nTEL:+15551234567\nEND:VCARD\n"

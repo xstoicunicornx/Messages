@@ -21,7 +21,6 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -155,7 +154,6 @@ class MessagesWriterTest {
         assertEquals(provider.threadIdFor(listOf("+15557654321")), provider.rows(PDU_TABLE).single()[Mms.THREAD_ID])
     }
 
-    @Ignore("BUG: a group MMS is restored into the thread of only the first matching address")
     @Test
     fun `sent group mms goes into the thread of all its recipients`() {
         writer.writeMmsMessage(
@@ -190,13 +188,28 @@ class MessagesWriterTest {
         assertEquals(2, provider.rows(ADDR_TABLE).size)
     }
 
-    @Ignore("BUG: parts with a null content location or content id are inserted again on every re-import")
     @Test
     fun `writing the same mms twice does not duplicate parts without content location or id`() {
         val backup = mms(parts = listOf(textPart(contentLocation = null, contentId = null), imagePart()))
         writer.writeMmsMessage(backup)
         writer.writeMmsMessage(backup)
         assertEquals(2, provider.rows(PART_TABLE).size)
+    }
+
+    @Test
+    fun `parts that differ only in their file contents are all written`() {
+        fun bare(bytes: ByteArray) =
+            imagePart(bytes).copy(contentId = null, contentLocation = null, filename = null, name = null)
+        val first = ByteArray(10) { 1 }
+        val second = ByteArray(10) { 2 }
+        val backup = mms(parts = listOf(bare(first), bare(second)))
+        writer.writeMmsMessage(backup)
+        writer.writeMmsMessage(backup)
+
+        val partIds = provider.rows(PART_TABLE).map { it["_id"] as Long }
+        assertEquals(2, partIds.size)
+        assertArrayEquals(first, provider.partFile(partIds[0]).readBytes())
+        assertArrayEquals(second, provider.partFile(partIds[1]).readBytes())
     }
 
 }
