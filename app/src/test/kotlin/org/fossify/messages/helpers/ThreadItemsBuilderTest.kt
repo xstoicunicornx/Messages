@@ -18,8 +18,8 @@ class ThreadItemsBuilderTest {
         when (it) {
             is ThreadDateTime -> "date:${it.date}:${it.simID}"
             is ThreadError -> "error:${it.messageId}:${it.messageText}:${it.isMMS}"
-            is ThreadSending -> "sending:${it.messageId}"
-            is ThreadSent -> "sent:${it.messageId}:${it.delivered}"
+            is ThreadSending -> "sending:${it.messageId}:${it.isMMS}"
+            is ThreadSent -> "sent:${it.messageId}:${it.delivered}:${it.isMMS}"
             is Message -> "msg:${it.id}"
         }
     }
@@ -94,7 +94,7 @@ class ThreadItemsBuilderTest {
     @Test
     fun `failed and outgoing messages are followed by their status items`() {
         assertEquals(
-            listOf("date:1000:1", "msg:1", "error:1:body 1:false", "msg:2", "sending:2", "msg:3"),
+            listOf("date:1000:1", "msg:1", "error:1:body 1:false", "msg:2", "sending:2:false", "msg:3"),
             build(
                 message(1, date = 1000, type = Telephony.Sms.MESSAGE_TYPE_FAILED),
                 message(2, date = 1001, type = Telephony.Sms.MESSAGE_TYPE_OUTBOX),
@@ -107,7 +107,7 @@ class ThreadItemsBuilderTest {
     fun `only the last sent message gets a sent indicator`() {
         val sent = Telephony.Sms.MESSAGE_TYPE_SENT
         assertEquals(
-            listOf("date:1000:1", "msg:1", "msg:2", "sent:2:true"),
+            listOf("date:1000:1", "msg:1", "msg:2", "sent:2:true:false"),
             build(
                 message(1, date = 1000, type = sent),
                 message(2, date = 1001, type = sent, status = Telephony.Sms.STATUS_COMPLETE),
@@ -120,7 +120,7 @@ class ThreadItemsBuilderTest {
         val items = build(
             message(1, date = 1000, type = Telephony.Sms.MESSAGE_TYPE_SENT, status = Telephony.Sms.STATUS_PENDING)
         )
-        assertEquals("sent:1:false", items.last())
+        assertEquals("sent:1:false:false", items.last())
     }
 
     @Test

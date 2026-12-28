@@ -37,14 +37,15 @@ fun buildThreadItems(
         }
 
         if (message.type == Telephony.Sms.MESSAGE_TYPE_OUTBOX) {
-            items.add(ThreadSending(message.id))
+            items.add(ThreadSending(message.id, message.isMMS))
         }
 
         if (i == sortedMessages.lastIndex && message.type == Telephony.Sms.MESSAGE_TYPE_SENT) {
             items.add(
                 ThreadSent(
                     messageId = message.id,
-                    delivered = message.status == Telephony.Sms.STATUS_COMPLETE
+                    delivered = message.status == Telephony.Sms.STATUS_COMPLETE,
+                    isMMS = message.isMMS,
                 )
             )
         }

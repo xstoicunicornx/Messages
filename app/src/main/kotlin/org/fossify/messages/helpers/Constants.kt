@@ -115,6 +115,12 @@ fun generateRandomId(length: Int = 9): Long {
     return random.toString().takeLast(length).toLong()
 }
 
+/** Combines a provider id with whether it is an MMS, since SMS and MMS ids come from separate tables. */
+fun providerKey(id: Long, isMMS: Boolean): Long {
+    val providerBit = if (isMMS) 1L else 0L
+    return (id shl 1) or providerBit
+}
+
 fun generateStableId(type: Int, key: Long): Long {
     require(type in 0 until (1 shl THREAD_TYPE_BITS))
     return (type.toLong() shl THREAD_TYPE_SHIFT) or (key and THREAD_KEY_MASK)

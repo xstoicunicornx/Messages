@@ -8,6 +8,7 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
 import org.fossify.messages.helpers.generateStableId
+import org.fossify.messages.helpers.providerKey
 
 @Entity(
     tableName = "messages",
@@ -42,20 +43,14 @@ data class Message(
             ?: participants.firstOrNull { it.name == senderName }
             ?: participants.firstOrNull()
 
-    /** Combines the id with whether the message is MMS, since SMS and MMS ids can collide. */
-    private fun getProviderKey(): Long {
-        val providerBit = if (isMMS) 1L else 0L
-        return (id shl 1) or providerBit
-    }
-
     fun getStableId(): Long {
-        val key = getProviderKey()
+        val key = providerKey(id, isMMS)
         val type = if (isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         return generateStableId(type, key)
     }
 
     fun getSelectionKey(): Int {
-        val key = getProviderKey()
+        val key = providerKey(id, isMMS)
         return (key xor (key ushr Int.SIZE_BITS)).toInt()
     }
 

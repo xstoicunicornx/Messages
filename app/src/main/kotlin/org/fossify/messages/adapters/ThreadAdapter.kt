@@ -79,6 +79,7 @@ import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_ERROR
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_SENDING
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_SENT
 import org.fossify.messages.helpers.generateStableId
+import org.fossify.messages.helpers.providerKey
 import org.fossify.messages.helpers.setupAudio
 import org.fossify.messages.helpers.setupDocumentPreview
 import org.fossify.messages.helpers.setupVCardPreview
@@ -204,9 +205,9 @@ class ThreadAdapter(
                 val key = (item.date.toLong() shl SIM_BITS) or sim
                 generateStableId(THREAD_DATE_TIME, key)
             }
-            is ThreadError -> generateStableId(THREAD_SENT_MESSAGE_ERROR, item.messageId)
-            is ThreadSending -> generateStableId(THREAD_SENT_MESSAGE_SENDING, item.messageId)
-            is ThreadSent -> generateStableId(THREAD_SENT_MESSAGE_SENT, item.messageId)
+            is ThreadError -> generateStableId(THREAD_SENT_MESSAGE_ERROR, providerKey(item.messageId, item.isMMS))
+            is ThreadSending -> generateStableId(THREAD_SENT_MESSAGE_SENDING, providerKey(item.messageId, item.isMMS))
+            is ThreadSent -> generateStableId(THREAD_SENT_MESSAGE_SENT, providerKey(item.messageId, item.isMMS))
         }
     }
 
@@ -623,14 +624,23 @@ class ThreadAdapter(
     inner class ThreadViewHolder(val binding: ViewBinding) : ViewHolder(binding.root)
 }
 
-private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
+internal class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
 
     override fun areItemsTheSame(oldItem: ThreadItem, newItem: ThreadItem): Boolean {
         if (oldItem::class.java != newItem::class.java) return false
         return when (oldItem) {
-            is ThreadError -> oldItem.messageId == (newItem as ThreadError).messageId
-            is ThreadSent -> oldItem.messageId == (newItem as ThreadSent).messageId
-            is ThreadSending -> oldItem.messageId == (newItem as ThreadSending).messageId
+            is ThreadError -> {
+                val new = newItem as ThreadError
+                oldItem.messageId == new.messageId && oldItem.isMMS == new.isMMS
+            }
+            is ThreadSent -> {
+                val new = newItem as ThreadSent
+                oldItem.messageId == new.messageId && oldItem.isMMS == new.isMMS
+            }
+            is ThreadSending -> {
+                val new = newItem as ThreadSending
+                oldItem.messageId == new.messageId && oldItem.isMMS == new.isMMS
+            }
             is Message -> Message.areItemsTheSame(oldItem, newItem as Message)
             is ThreadDateTime -> {
                 val new = newItem as ThreadDateTime
