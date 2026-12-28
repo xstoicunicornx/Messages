@@ -1321,24 +1321,19 @@ fun Context.updateScheduledMessagesThreadId(messages: List<Message>, newThreadId
     messagesDB.insertMessages(*scheduledMessages)
 }
 
-fun Context.clearExpiredScheduledMessages(threadId: Long, messagesToDelete: List<Message>? = null) {
-    val messages = messagesToDelete ?: messagesDB.getScheduledThreadMessages(threadId)
+/**
+ * Sends scheduled messages that are more than a minute overdue, for example because the device was off
+ * at the scheduled time. Their alarm is set again at the original time, which makes it fire right away.
+ */
+fun Context.sendOverdueScheduledMessages(threadId: Long, messages: List<Message>? = null) {
     val cutoff = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
-
     try {
-        messages.filter { it.isScheduled && it.millis() < cutoff }.forEach { msg ->
-            messagesDB.delete(msg.id)
-        }
-        if (messages.filterNot { it.isScheduled && it.millis() < cutoff }.isEmpty()) {
-            // delete empty temporary thread
-            val conversation = conversationsDB.getConversationWithThreadId(threadId)
-            if (conversation != null && conversation.isScheduled) {
-                conversationsDB.deleteThreadId(threadId)
-            }
+        val scheduledMessages = messages ?: messagesDB.getScheduledThreadMessages(threadId)
+        scheduledMessages.filter { it.isScheduled && it.millis() < cutoff }.forEach { message ->
+            scheduleMessage(message)
         }
     } catch (e: Exception) {
         e.printStackTrace()
-        return
     }
 }
 

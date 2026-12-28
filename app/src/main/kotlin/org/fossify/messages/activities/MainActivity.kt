@@ -56,7 +56,7 @@ import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
 import org.fossify.messages.extensions.checkAndDeleteOldRecycleBinMessages
 import org.fossify.messages.extensions.clearAllMessagesIfNeeded
-import org.fossify.messages.extensions.clearExpiredScheduledMessages
+import org.fossify.messages.extensions.sendOverdueScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.getConversations
@@ -307,7 +307,7 @@ class MainActivity : SimpleActivity() {
                 )
             }
             conversations.forEach {
-                clearExpiredScheduledMessages(it.threadId)
+                sendOverdueScheduledMessages(it.threadId)
             }
         }
     }

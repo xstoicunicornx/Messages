@@ -111,7 +111,7 @@ import org.fossify.messages.dialogs.GroupMessageSendDialog
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
-import org.fossify.messages.extensions.clearExpiredScheduledMessages
+import org.fossify.messages.extensions.sendOverdueScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.copyToUri
@@ -442,10 +442,9 @@ class ThreadActivity : SimpleActivity() {
             } catch (e: Exception) {
                 emptyList()
             }
-            clearExpiredScheduledMessages(threadId, messages)
-            messages = messages
-                .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
-                .toSortedMessages()
+            sendOverdueScheduledMessages(threadId, messages)
+            // overdue scheduled messages stay visible until the alarm sends them
+            messages = messages.toSortedMessages()
             if (messages.size > MESSAGES_LIMIT) {
                 messages = messages.takeLast(MESSAGES_LIMIT)
             }

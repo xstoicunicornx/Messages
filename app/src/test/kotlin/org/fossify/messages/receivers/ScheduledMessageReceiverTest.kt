@@ -19,6 +19,7 @@ import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Message
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -136,6 +137,46 @@ class ScheduledMessageReceiverTest {
             assertEquals(listOf(other.id), context.messagesDB.getAllScheduledMessages().map { it.id })
             assertEquals(other.threadId, context.conversationsDB.getConversationWithThreadId(other.threadId)?.threadId)
         }
+    }
+
+    @Test
+    fun `keeps the temporary thread while it holds another scheduled message`() {
+        val later = scheduledMessage(id = 987654321L, millis = System.currentTimeMillis(), threadId = messageId)
+        store(message())
+        store(later, temporaryThread = false)
+        fire()
+
+        runOffMainThread { assertNotNull(context.conversationsDB.getConversationWithThreadId(messageId)) }
+
+        fire(id = later.id)
+
+        runOffMainThread { assertNull(context.conversationsDB.getConversationWithThreadId(messageId)) }
+    }
+
+    @Test
+    fun `removes a temporary thread whose id differs from the message id`() {
+        val threadId = 555L
+        store(scheduledMessage(id = messageId, millis = System.currentTimeMillis(), threadId = threadId))
+        fire(threadId = threadId)
+
+        runOffMainThread { assertNull(context.conversationsDB.getConversationWithThreadId(threadId)) }
+    }
+
+    @Test
+    fun `keeps a real conversation after sending`() {
+        val threadId = 42L
+        store(scheduledMessage(id = messageId, millis = System.currentTimeMillis(), threadId = threadId), temporaryThread = false)
+        runOffMainThread {
+            context.conversationsDB.insertOrUpdate(
+                Conversation(
+                    threadId = threadId, snippet = "", date = 0, read = true, title = "", photoUri = "",
+                    isGroupConversation = false, phoneNumber = "", isScheduled = false
+                )
+            )
+        }
+        fire(threadId = threadId)
+
+        runOffMainThread { assertNotNull(context.conversationsDB.getConversationWithThreadId(threadId)) }
     }
 
     @Test

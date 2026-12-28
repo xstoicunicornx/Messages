@@ -64,9 +64,10 @@ class ScheduledMessageReceiver : BroadcastReceiver() {
                 context.sendMessageCompat(message.body, addresses, message.subscriptionId, attachments)
             }
 
-            // delete temporary conversation and message as it's already persisted to the telephony db now
+            // delete the message as it's already persisted to the telephony db now, and the temporary
+            // conversation once it holds no other scheduled messages
             context.deleteScheduledMessage(messageId)
-            context.conversationsDB.deleteThreadId(messageId)
+            deleteTemporaryThreadIfEmpty(context, message.threadId)
             refreshMessages()
             refreshConversations()
         } catch (e: Exception) {
@@ -75,6 +76,13 @@ class ScheduledMessageReceiver : BroadcastReceiver() {
             context.showErrorToast(
                 e.localizedMessage ?: context.getString(org.fossify.commons.R.string.unknown_error_occurred)
             )
+        }
+    }
+
+    private fun deleteTemporaryThreadIfEmpty(context: Context, threadId: Long) {
+        val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
+        if (conversation?.isScheduled == true && context.messagesDB.getScheduledThreadMessages(threadId).isEmpty()) {
+            context.conversationsDB.deleteThreadId(threadId)
         }
     }
 }

@@ -14,7 +14,6 @@ import org.fossify.messages.models.RecycleBinMessage
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -43,11 +42,11 @@ class ContextSchedulingTest {
         messages.forEach { context.messagesDB.insertOrUpdate(it) }
     }
 
-    private fun storeTemporaryThread(threadId: Long, isScheduled: Boolean = true) = runOffMainThread {
+    private fun storeTemporaryThread(threadId: Long) = runOffMainThread {
         context.conversationsDB.insertOrUpdate(
             Conversation(
                 threadId = threadId, snippet = "", date = 0, read = true, title = "",
-                photoUri = "", isGroupConversation = false, phoneNumber = "", isScheduled = isScheduled
+                photoUri = "", isGroupConversation = false, phoneNumber = "", isScheduled = true
             )
         )
     }
@@ -104,46 +103,58 @@ class ContextSchedulingTest {
     }
 
     @Test
-    fun `clearing expired messages deletes only messages more than a minute overdue`() {
+    fun `overdue messages are sent right away instead of deleted`() {
         val threadId = 10L
+        val overdue = scheduledMessage(id = 1L, threadId = threadId, millis = now - 2 * 60_000)
         store(
-            scheduledMessage(id = 1L, threadId = threadId, millis = now - 2 * 60_000),
+            overdue,
             scheduledMessage(id = 2L, threadId = threadId, millis = now - 10_000),
             scheduledMessage(id = 3L, threadId = threadId, millis = now + hour),
         )
         storeTemporaryThread(threadId)
 
-        runOffMainThread { context.clearExpiredScheduledMessages(threadId) }
+        runOffMainThread { context.sendOverdueScheduledMessages(threadId) }
 
+        val alarm = alarmManager.scheduledAlarms.single()
+        assertEquals(1L, shadowOf(alarm.operation).savedIntent.getLongExtra(SCHEDULED_MESSAGE_ID, 0L))
+        assertEquals(overdue.millis(), alarm.triggerAtMs)
         runOffMainThread {
             val remaining = context.messagesDB.getScheduledThreadMessages(threadId).map { it.id }
-            assertEquals(setOf(2L, 3L), remaining.toSet())
+            assertEquals(setOf(1L, 2L, 3L), remaining.toSet())
             assertNotNull(context.conversationsDB.getConversationWithThreadId(threadId))
         }
     }
 
     @Test
-    fun `clearing the last expired message deletes the temporary thread`() {
+    fun `overdue messages passed in are sent without reading the database`() {
         val threadId = 10L
-        store(scheduledMessage(id = 1L, threadId = threadId, millis = now - hour))
-        storeTemporaryThread(threadId)
+        val overdue = scheduledMessage(id = 1L, threadId = threadId, millis = now - hour)
 
-        runOffMainThread { context.clearExpiredScheduledMessages(threadId) }
+        runOffMainThread { context.sendOverdueScheduledMessages(threadId, listOf(overdue)) }
 
-        runOffMainThread {
-            assertTrue(context.messagesDB.getScheduledThreadMessages(threadId).isEmpty())
-            assertNull(context.conversationsDB.getConversationWithThreadId(threadId))
-        }
+        assertEquals(setOf(1L), scheduledAlarmIds())
     }
 
     @Test
-    fun `clearing expired messages keeps a real conversation`() {
+    fun `sending overdue messages ignores regular messages`() {
+        val threadId = 10L
+        store(scheduledMessage(id = 1L, threadId = threadId, millis = now - hour, isScheduled = false))
+
+        runOffMainThread {
+            context.sendOverdueScheduledMessages(threadId, context.messagesDB.getThreadMessages(threadId))
+        }
+
+        assertTrue(alarmManager.scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun `sending overdue messages twice keeps a single alarm per message`() {
         val threadId = 10L
         store(scheduledMessage(id = 1L, threadId = threadId, millis = now - hour))
-        storeTemporaryThread(threadId, isScheduled = false)
 
-        runOffMainThread { context.clearExpiredScheduledMessages(threadId) }
+        runOffMainThread { context.sendOverdueScheduledMessages(threadId) }
+        runOffMainThread { context.sendOverdueScheduledMessages(threadId) }
 
-        runOffMainThread { assertNotNull(context.conversationsDB.getConversationWithThreadId(threadId)) }
+        assertEquals(1, alarmManager.scheduledAlarms.size)
     }
 }
