@@ -42,20 +42,26 @@ data class Message(
             ?: participants.firstOrNull { it.name == senderName }
             ?: participants.firstOrNull()
 
-    fun getStableId(): Long {
+    /** Combines the id with whether the message is MMS, since SMS and MMS ids can collide. */
+    private fun getProviderKey(): Long {
         val providerBit = if (isMMS) 1L else 0L
-        val key = (id shl 1) or providerBit
+        return (id shl 1) or providerBit
+    }
+
+    fun getStableId(): Long {
+        val key = getProviderKey()
         val type = if (isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         return generateStableId(type, key)
     }
 
     fun getSelectionKey(): Int {
-        return (id xor (id ushr Int.SIZE_BITS)).toInt()
+        val key = getProviderKey()
+        return (key xor (key ushr Int.SIZE_BITS)).toInt()
     }
 
     companion object {
         fun areItemsTheSame(old: Message, new: Message): Boolean {
-            return old.id == new.id
+            return old.id == new.id && old.isMMS == new.isMMS
         }
 
         fun areContentsTheSame(old: Message, new: Message): Boolean {

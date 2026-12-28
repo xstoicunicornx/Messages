@@ -1665,7 +1665,10 @@ class ThreadActivity : SimpleActivity() {
 
     private fun insertOrUpdateMessage(message: Message) {
         val updatedMessages = messages.toSortedMessages().toMutableList()
-        val messageIndex = updatedMessages.indexOfFirst { it.id == message.id }
+        // a scheduled message edited between SMS and MMS still replaces its old entry
+        val messageIndex = updatedMessages.indexOfFirst {
+            it.id == message.id && (it.isMMS == message.isMMS || it.isScheduled && message.isScheduled)
+        }
         if (messageIndex != -1) {
             updatedMessages[messageIndex] = message
         } else {

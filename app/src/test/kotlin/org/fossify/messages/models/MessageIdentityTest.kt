@@ -10,8 +10,10 @@ import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_SENT
 import org.fossify.messages.helpers.THREAD_TYPE_SHIFT
 import org.fossify.messages.helpers.generateStableId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -93,5 +95,14 @@ class MessageIdentityTest {
         val low = message(1, date = 0).getSelectionKey()
         val high = message(1L + (1L shl 40), date = 0).getSelectionKey()
         assertNotEquals(low, high)
+    }
+
+    @Test
+    fun `an sms and an mms with the same id are different items`() {
+        val sms = message(5, date = 0)
+        val mms = message(5, date = 0, isMMS = true)
+        assertNotEquals(sms.getSelectionKey(), mms.getSelectionKey())
+        assertFalse(Message.areItemsTheSame(sms, mms))
+        assertTrue(Message.areItemsTheSame(sms, message(5, date = 1)))
     }
 }
