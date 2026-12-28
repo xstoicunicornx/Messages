@@ -7,6 +7,7 @@ import android.provider.Telephony.Mms
 import android.provider.Telephony.Sms
 import android.provider.Telephony.Threads
 import android.util.Base64
+import androidx.core.net.toUri
 import com.google.android.mms.pdu_alt.PduHeaders
 import com.klinker.android.send_message.Utils
 import org.fossify.commons.extensions.getLongValue
@@ -198,7 +199,7 @@ class MessagesWriter(private val context: Context) {
         return if (isQPlus()) {
             Mms.Part.CONTENT_URI.buildUpon().appendPath(partId.toString()).build()
         } else {
-            Uri.parse("content://mms/part/$partId")
+            "content://mms/part/$partId".toUri()
         }
     }
 
@@ -208,7 +209,7 @@ class MessagesWriter(private val context: Context) {
      */
     @SuppressLint("NewApi")
     private fun findMmsPart(mmsPart: MmsPart, fileBytes: ByteArray?, messageId: Long): Long {
-        val uri = Uri.parse("content://mms/${messageId}/part")
+        val uri = "content://mms/${messageId}/part".toUri()
         val projection = arrayOf(Mms.Part._ID)
         val columns = mapOf(
             Mms.Part.MSG_ID to messageId.toString(),
