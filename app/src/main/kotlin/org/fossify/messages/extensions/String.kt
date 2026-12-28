@@ -41,7 +41,8 @@ fun String.isPdfMimeType(): Boolean {
 }
 
 fun String.isZipMimeType(): Boolean {
-    return lowercase().endsWith("zip")
+    val mimeType = lowercase()
+    return mimeType.endsWith("zip") || mimeType == "application/x-zip-compressed"
 }
 
 fun String.isPlainTextMimeType(): Boolean {

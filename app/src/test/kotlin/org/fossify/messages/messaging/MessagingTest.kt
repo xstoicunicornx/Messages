@@ -21,7 +21,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -186,7 +185,6 @@ class MessagingTest {
         assertFalse(context.shouldSendAsMms(text, listOf("111"), emptyList(), settings(longAsMms = false)))
     }
 
-    @Ignore("BUG: a duplicated recipient makes a one-person chat count as a group MMS")
     @Test
     fun `duplicate recipients do not make a group mms`() {
         assertFalse(context.shouldSendAsMms("hi", listOf("111", "111"), emptyList(), settings(group = true)))

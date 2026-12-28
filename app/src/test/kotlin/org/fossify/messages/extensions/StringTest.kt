@@ -3,7 +3,6 @@ package org.fossify.messages.extensions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 class StringTest {
@@ -70,7 +69,6 @@ class StringTest {
         assertFalse("application/pdf".isZipMimeType())
     }
 
-    @Ignore("BUG: isZipMimeType uses endsWith(\"zip\") and misses application/x-zip-compressed")
     @Test
     fun `isZipMimeType matches the zip type Windows assigns`() {
         assertTrue("application/x-zip-compressed".isZipMimeType())

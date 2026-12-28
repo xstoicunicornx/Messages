@@ -6,7 +6,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.fossify.messages.models.Conversation
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -45,7 +44,6 @@ class ShortcutHelperTest {
         assertFalse(helper.shouldPresentShortcut(conversation("MyBank")))
     }
 
-    @Ignore("BUG: shouldPresentShortcut uses isDigitsOnly, so numbers with a leading + are treated as alphanumeric")
     @Test
     fun `numbers in international format are presented`() {
         assertTrue(helper.shouldPresentShortcut(conversation("+15550100001")))

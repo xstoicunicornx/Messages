@@ -42,7 +42,7 @@ fun Context.shouldSendAsMms(
     settings: Settings
 ): Boolean {
     return attachments.isNotEmpty() || isLongMmsMessage(text, settings)
-            || addresses.size > 1 && settings.group
+            || addresses.distinct().size > 1 && settings.group
 }
 
 /** Sends the message using the in-app SmsManager API wrappers if it's an SMS or using android-smsmms for MMS. */

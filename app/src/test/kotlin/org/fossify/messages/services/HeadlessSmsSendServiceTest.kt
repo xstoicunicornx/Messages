@@ -16,7 +16,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -83,14 +82,12 @@ class HeadlessSmsSendServiceTest {
         assertEquals(listOf("+1 555 1234"), recipients())
     }
 
-    @Ignore("BUG: removePrefix(\"mms\") lacks a colon, so mmsto:123 is stored under address to:123")
     @Test
     fun `replies to the number in an mmsto uri`() {
         respond("mmsto:5551234")
         assertEquals(listOf("5551234"), recipients())
     }
 
-    @Ignore("BUG: removePrefix(\"mms\") lacks a colon, so mms:123 is stored under address :123")
     @Test
     fun `replies to the number in an mms uri`() {
         respond("mms:5551234")

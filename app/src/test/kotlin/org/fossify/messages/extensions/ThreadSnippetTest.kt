@@ -12,7 +12,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -53,7 +52,6 @@ class ThreadSnippetTest {
         assertEquals("picture", context.getThreadSnippet(THREAD_ID))
     }
 
-    @Ignore("BUG: getThreadSnippet compares SMS dates in milliseconds with the MMS date in seconds")
     @Test
     fun `snippet is the latest MMS when it is newer than every SMS`() {
         FakeTelephonyProvider.sms += FakeSms(THREAD_ID, "old text", dateMillis = 1_700_000_000_000)

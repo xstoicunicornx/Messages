@@ -7,7 +7,6 @@ import ezvcard.Ezvcard
 import org.fossify.commons.R
 import org.fossify.messages.extensions.config
 import org.junit.Assert.assertEquals
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -69,7 +68,6 @@ class VCardWrapperTest {
         assertEquals(listOf("+15550100001"), wrapper.properties.map { it.value })
     }
 
-    @Ignore("BUG: VCardPropertyWrapper compares TYPE values case sensitively, so TYPE=cell gets no label")
     @Test
     fun `phone type labels are case insensitive`() {
         val wrapper = wrap(
@@ -99,7 +97,6 @@ class VCardWrapperTest {
         assertEquals(listOf("15.03.1990" to context.getString(R.string.birthday)), wrapper.rows())
     }
 
-    @Ignore("BUG: VCardPropertyWrapper.from dereferences Birthday.date, which is null for a birthday without a year")
     @Test
     fun `birthday without a year does not crash`() {
         val wrapper = wrap(
@@ -112,5 +109,34 @@ class VCardWrapperTest {
             """
         )
         assertEquals(context.getString(R.string.birthday), wrapper.properties.single().type)
+    }
+
+    @Test
+    fun `birthday without a year is formatted without the year`() {
+        context.config.dateFormat = "dd.MM.yyyy"
+        val wrapper = wrap(
+            """
+            BEGIN:VCARD
+            VERSION:4.0
+            FN:Jane Doe
+            BDAY:--0315
+            END:VCARD
+            """
+        )
+        assertEquals(listOf("15.03" to context.getString(R.string.birthday)), wrapper.rows())
+    }
+
+    @Test
+    fun `birthday given as text is shown as written`() {
+        val wrapper = wrap(
+            """
+            BEGIN:VCARD
+            VERSION:4.0
+            FN:Jane Doe
+            BDAY;VALUE=text:circa 1800
+            END:VCARD
+            """
+        )
+        assertEquals(listOf("circa 1800" to context.getString(R.string.birthday)), wrapper.rows())
     }
 }

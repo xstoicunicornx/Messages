@@ -578,7 +578,8 @@ fun Context.getThreadSnippet(threadId: Long): String {
     val selection = "${Sms.THREAD_ID} = ? AND ${Sms.DATE} > ?"
     val selectionArgs = arrayOf(
         threadId.toString(),
-        latestMms?.date?.toString() ?: "0"
+        // MMS dates are in seconds, SMS dates in milliseconds
+        latestMms?.date?.let { it * 1000L }?.toString() ?: "0"
     )
     try {
         val cursor = contentResolver.query(uri, projection, selection, selectionArgs, sortOrder)
