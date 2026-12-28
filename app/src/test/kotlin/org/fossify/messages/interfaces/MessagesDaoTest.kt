@@ -198,12 +198,12 @@ class MessagesDaoTest {
 
     @Test
     fun `recycle bin count matches the messages listed in the bin`() {
-        dao.insertMessages(testMessage(1), testMessage(2))
+        dao.insertMessages(testMessage(1, threadId = 1), testMessage(2, threadId = 2))
         dao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
         dao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
 
-        // clearAllMessagesIfNeeded() wipes the cache but not the bin.
-        dao.deleteAll()
+        // Clearing a thread's cached messages leaves its recycle bin entries behind.
+        dao.deleteAllThreadMessages(1)
 
         assertEquals(dao.getAllRecycleBinMessages().size, dao.getArchivedCount())
     }

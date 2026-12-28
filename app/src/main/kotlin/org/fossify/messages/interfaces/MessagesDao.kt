@@ -95,7 +95,4 @@ interface MessagesDao {
 
     @Query("DELETE FROM recycle_bin_messages WHERE EXISTS (SELECT 1 FROM messages WHERE messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms AND thread_id = :threadId)")
     fun deleteThreadMessagesFromRecycleBin(threadId: Long)
-
-    @Query("DELETE FROM messages")
-    fun deleteAll()
 }
