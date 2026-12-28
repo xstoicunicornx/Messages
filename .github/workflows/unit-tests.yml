@@ -39,9 +39,22 @@ jobs:
               with:
                   java-version: 17
                   distribution: "temurin"
+            # Caches Gradle dependencies and wrapper. Written from main, read by PRs.
             - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
+            # Robolectric downloads its Android framework jar into ~/.m2 while tests run, outside
+            # Gradle's cache. The key changes with the Robolectric version and the test SDK.
+            - name: Cache Robolectric Android jars
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ~/.m2/repository/org/robolectric
+                  key: robolectric-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+                  restore-keys: robolectric-
+            # Retries with backoff so a Maven Central rate limit (429) doesn't fail the run.
             - name: Run unit tests
-              run: ./gradlew :app:testFossDebugUnitTest --continue
+              run: >-
+                  ./gradlew :app:testFossDebugUnitTest --continue
+                  -Dorg.gradle.internal.repository.max.retries=5
+                  -Dorg.gradle.internal.repository.initial.backoff=2000
             - name: Check Room schemas are committed
               run: |
                   if [ -n "$(git status --porcelain app/schemas)" ]; then
