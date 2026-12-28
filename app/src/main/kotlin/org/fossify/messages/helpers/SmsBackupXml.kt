@@ -25,30 +25,21 @@ internal fun parseSmsBackupXml(
     xmlParser.nextTag()
     xmlParser.require(XmlPullParser.START_TAG, null, "smses")
 
-    var depth = 1
-    while (depth != 0) {
-        when (xmlParser.next()) {
-            XmlPullParser.END_TAG -> depth--
-            XmlPullParser.START_TAG -> depth++
-        }
-
+    while (xmlParser.next() != XmlPullParser.END_TAG) {
         if (xmlParser.eventType != XmlPullParser.START_TAG) {
             continue
         }
 
-        try {
-            xmlParser.readElement(importSms, onSms)
-        } catch (e: Exception) {
-            onFailure(e)
+        if (xmlParser.name == "sms" && importSms) {
+            try {
+                onSms(xmlParser.readSms())
+            } catch (e: Exception) {
+                onFailure(e)
+            }
         }
-    }
-}
 
-private fun XmlPullParser.readElement(importSms: Boolean, onSms: (SmsBackup) -> Unit) {
-    if (name == "sms" && importSms) {
-        onSms(readSms())
-    } else {
-        skip()
+        // Moves to the end of the element, whether it was read or not.
+        xmlParser.skip()
     }
 }
 
@@ -75,15 +66,18 @@ private fun XmlPullParser.readSms(): SmsBackup {
         address = getAttributeValue(null, "address"),
         body = getAttributeValue(null, "body"),
         date = getAttributeValue(null, "date").toLong(),
-        dateSent = getAttributeValue(null, "date").toLong(),
+        dateSent = getAttributeValue(null, "date_sent")?.toLongOrNull() ?: getAttributeValue(null, "date").toLong(),
         locked = getAttributeValue(null, "locked").toInt(),
-        protocol = getAttributeValue(null, "protocol"),
+        protocol = getAttributeValue(null, "protocol").nullIfNullString(),
         read = getAttributeValue(null, "read").toInt(),
         status = getAttributeValue(null, "status").toInt(),
         type = getAttributeValue(null, "type").toInt(),
-        serviceCenter = getAttributeValue(null, "service_center")
+        serviceCenter = getAttributeValue(null, "service_center").nullIfNullString()
     )
 }
+
+/** SMS Backup & Restore writes "null" for missing values. */
+private fun String?.nullIfNullString(): String? = takeUnless { it == "null" }
 
 private fun XmlPullParser.skip() {
     check(eventType == XmlPullParser.START_TAG)

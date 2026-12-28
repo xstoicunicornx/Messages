@@ -7,7 +7,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.Reader
@@ -70,7 +69,6 @@ class SmsBackupXmlTest {
         assertTrue(messages.all { it.subscriptionId == 0L })
     }
 
-    @Ignore("BUG: XML import sets dateSent from the date attribute instead of date_sent")
     @Test
     fun `reads date sent from the date_sent attribute`() {
         val messages = parseFixture().messages
@@ -78,7 +76,25 @@ class SmsBackupXmlTest {
         assertEquals(0L, messages[1].dateSent)
     }
 
-    @Ignore("BUG: skipping any element other than <sms> never returns to depth 0, so the XML import loops forever")
+    @Test
+    fun `stores the literal null written for missing values as null`() {
+        val xml = """<smses><sms protocol="null" address="1" date="5" type="1" body="null" service_center="null" """ +
+                """read="1" status="-1" locked="0" date_sent="null"/></smses>"""
+        val message = parse(xml).messages.single()
+        assertEquals(null, message.serviceCenter)
+        assertEquals(null, message.protocol)
+        // A body of "null" may be the text of the message, so it is kept.
+        assertEquals("null", message.body)
+        assertEquals(5L, message.dateSent)
+    }
+
+    @Test
+    fun `falls back to date when date_sent is missing`() {
+        val xml = """<smses><sms protocol="0" address="1" date="5" type="1" body="hi" """ +
+                """read="1" status="-1" locked="0"/></smses>"""
+        assertEquals(5L, parse(xml).messages.single().dateSent)
+    }
+
     @Test(timeout = TIMEOUT_MS)
     fun `skips mms elements and their children without failing`() {
         val result = parseFixture("sms-backup-restore-mms.xml")
@@ -86,7 +102,6 @@ class SmsBackupXmlTest {
         assertEquals(listOf("+15551234567", "+15557654321"), result.messages.map { it.address })
     }
 
-    @Ignore("BUG: skipping any element other than <sms> never returns to depth 0, so the XML import loops forever")
     @Test(timeout = TIMEOUT_MS)
     fun `skips unknown elements with children between messages`() {
         val xml = "<smses>${sms("1")}<other><nested><deeper/></nested></other>${sms("2")}</smses>"
@@ -95,7 +110,6 @@ class SmsBackupXmlTest {
         assertEquals(emptyList<Exception>(), result.failures)
     }
 
-    @Ignore("BUG: skipping any element other than <sms> never returns to depth 0, so the XML import loops forever")
     @Test(timeout = TIMEOUT_MS)
     fun `does not report sms when sms import is disabled`() {
         val result = parse("<smses>${sms("1")}${sms("2")}</smses>", importSms = false)
