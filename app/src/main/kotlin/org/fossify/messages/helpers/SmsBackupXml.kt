@@ -25,7 +25,8 @@ internal fun parseSmsBackupXml(
     xmlParser.nextTag()
     xmlParser.require(XmlPullParser.START_TAG, null, "smses")
 
-    while (xmlParser.next() != XmlPullParser.END_TAG) {
+    // END_DOCUMENT stops a truncated file from looping forever if the parser doesn't throw
+    while (xmlParser.next().let { it != XmlPullParser.END_TAG && it != XmlPullParser.END_DOCUMENT }) {
         if (xmlParser.eventType != XmlPullParser.START_TAG) {
             continue
         }
