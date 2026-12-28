@@ -18,6 +18,8 @@ class ManageBlockedKeywordsAdapter(
     activity: BaseSimpleActivity, var blockedKeywords: ArrayList<String>, val listener: RefreshRecyclerViewListener?,
     recyclerView: MyRecyclerView, itemClick: (Any) -> Unit
 ) : MyRecyclerViewAdapter(activity, recyclerView, itemClick) {
+    private val selectionKeys = BlockedKeywordSelectionKeys()
+
     init {
         setupDragListener(true)
     }
@@ -45,9 +47,9 @@ class ManageBlockedKeywordsAdapter(
 
     override fun getIsItemSelectable(position: Int) = true
 
-    override fun getItemSelectionKey(position: Int) = blockedKeywords.getOrNull(position)?.hashCode()
+    override fun getItemSelectionKey(position: Int) = blockedKeywords.getOrNull(position)?.let(selectionKeys::keyOf)
 
-    override fun getItemKeyPosition(key: Int) = blockedKeywords.indexOfFirst { it.hashCode() == key }
+    override fun getItemKeyPosition(key: Int) = blockedKeywords.indexOfFirst { selectionKeys.keyOf(it) == key }
 
     override fun onActionModeCreated() {}
 
@@ -68,7 +70,7 @@ class ManageBlockedKeywordsAdapter(
 
     override fun getItemCount() = blockedKeywords.size
 
-    private fun getSelectedItems() = blockedKeywords.filterBySelectionKeys(selectedKeys)
+    private fun getSelectedItems() = blockedKeywords.filterBySelectionKeys(selectedKeys, selectionKeys)
 
     private fun setupView(view: View, blockedKeyword: String) {
         ItemManageBlockedKeywordBinding.bind(view).apply {

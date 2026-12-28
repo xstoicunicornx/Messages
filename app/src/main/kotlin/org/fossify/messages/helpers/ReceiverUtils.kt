@@ -7,7 +7,9 @@ object ReceiverUtils {
 
     fun isMessageFilteredOut(context: Context, body: String): Boolean {
         for (blockedKeyword in context.config.blockedKeywords) {
-            if (body.contains(blockedKeyword, ignoreCase = true)) {
+            // a blank keyword would match every message, so it never filters anything
+            val keyword = blockedKeyword.trim()
+            if (keyword.isNotEmpty() && body.contains(keyword, ignoreCase = true)) {
                 return true
             }
         }

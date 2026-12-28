@@ -8,7 +8,6 @@ import org.fossify.messages.helpers.BlockedKeywordsImporter.ImportResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -75,21 +74,18 @@ class BlockedKeywordsImporterTest {
     }
 
     @Test
-    @Ignore("BUG: an empty file imports one empty keyword and reports success; that keyword then blocks every message")
     fun `empty file fails and adds nothing`() {
         assertEquals(ImportResult.IMPORT_FAIL, import(fileWith("")))
         assertTrue(activity.config.blockedKeywords.isEmpty())
     }
 
     @Test
-    @Ignore("BUG: empty entries (\"spam,,lottery\" or a trailing comma) are imported as empty keywords")
     fun `blank entries are skipped`() {
         import(fileWith("spam,,lottery,"))
         assertEquals(setOf("spam", "lottery"), activity.config.blockedKeywords)
     }
 
     @Test
-    @Ignore("BUG: imported keywords are not trimmed, unlike keywords typed in AddBlockedKeywordDialog")
     fun `whitespace around keywords is trimmed`() {
         import(fileWith("spam, lottery ,  free gift"))
         assertEquals(setOf("spam", "lottery", "free gift"), activity.config.blockedKeywords)
@@ -108,11 +104,24 @@ class BlockedKeywordsImporterTest {
     }
 
     @Test
-    @Ignore("BUG: a keyword containing the ',' export delimiter is split into several keywords on re-import")
     fun `keyword containing a comma survives the round trip`() {
         val file = tempFolder.newFile()
         BlockedKeywordsExporter.exportBlockedKeywords(arrayListOf("hello, world", "spam"), file.outputStream()) {}
         import(file)
         assertEquals(setOf("hello, world", "spam"), activity.config.blockedKeywords)
+    }
+
+    @Test
+    fun `keyword containing a backslash survives the round trip`() {
+        val file = tempFolder.newFile()
+        BlockedKeywordsExporter.exportBlockedKeywords(arrayListOf("C:\\temp", "a\\,b", "spam"), file.outputStream()) {}
+        import(file)
+        assertEquals(setOf("C:\\temp", "a\\,b", "spam"), activity.config.blockedKeywords)
+    }
+
+    @Test
+    fun `whitespace only file fails and adds nothing`() {
+        assertEquals(ImportResult.IMPORT_FAIL, import(fileWith(" , \n")))
+        assertTrue(activity.config.blockedKeywords.isEmpty())
     }
 }

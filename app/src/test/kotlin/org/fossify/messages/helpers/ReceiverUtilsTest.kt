@@ -7,7 +7,6 @@ import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -98,14 +97,12 @@ class ReceiverUtilsTest {
     }
 
     @Test
-    @Ignore("BUG: an empty keyword (e.g. from importing a blank file) matches and drops every incoming message")
     fun `empty keyword does not filter every message`() {
         blockKeywords("")
         assertFalse(isMessageFilteredOut(context, "Hi mom"))
     }
 
     @Test
-    @Ignore("BUG: a whitespace-only keyword (e.g. from importing \"a, ,b\") drops every message containing a space")
     fun `whitespace only keyword does not filter ordinary messages`() {
         blockKeywords(" ")
         assertFalse(isMessageFilteredOut(context, "Hi mom"))
