@@ -60,14 +60,8 @@
     <string name="archive_emptied_successfully">Artxiboa behar bezala hustu da</string>
     <string name="empty_archive_confirmation">Ziur zaude artxiboa hustu nahi duzula? Gordetako elkarrizketa guztiak galduko dira betiko.</string>
     <string name="keep_conversations_archived">Mantendu elkarrizketak artxibatuta</string>
-    <string name="restore">Leheneratu</string>
-    <string name="restore_all_messages">Leheneratu mezu guztiak</string>
-    <string name="empty_recycle_bin_messages_confirmation">Ziur zaude zakarrontzia hustu nahi duzula? Mezuak betiko galduko dira.</string>
-    <string name="skip_the_recycle_bin_messages">Saltatu zakarrontzia eta ezabatu mezuak zuzenean</string>
     <string name="delete_whole_conversation_confirmation">Ziur zaude elkarrizketa honetako mezu guztiak ezabatu nahi dituzula?</string>
     <string name="archive_confirmation">Ziur zaude %s artxibatu nahi duzula?</string>
-    <string name="restore_whole_conversation_confirmation">Ziur zaude elkarrizketa honetako mezu guztiak berreskuratu nahi dituzula?</string>
-    <string name="restore_confirmation">Ziur zaude %s leheneratu nahi duzula?</string>
     <plurals name="delete_conversations">
         <item quantity="one">Elkarrizketa %d</item>
         <item quantity="other">%d elkarrizketa</item>

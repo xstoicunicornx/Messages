@@ -27,7 +27,6 @@
         <item quantity="other">और %d अन्य</item>
     </plurals>
     <string name="archive_confirmation">क्या आप वाकई %s को संग्रहित करना चाहते हैं?</string>
-    <string name="restore_confirmation">क्या आप वाकई %s को पुनर्स्थापित करना चाहते हैं?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d वार्तालाप</item>
         <item quantity="other">%d वार्तालाप</item>
@@ -41,7 +40,6 @@
     <string name="show_archived_conversations">संग्रहीत वार्तालाप दिखाएँ</string>
     <string name="archive_emptied_successfully">संग्रह सफलतापूर्वक खाली कर दिया गया है</string>
     <string name="empty_archive_confirmation">क्या आप वाकई संग्रह को खाली करना चाहते हैं? सभी संग्रहीत वार्तालाप स्थायी रूप से खो जाएंगे।</string>
-    <string name="restore_whole_conversation_confirmation">क्या आप वाकई इस वार्तालाप के सभी संदेशों को पुनर्स्थापित करना चाहते हैं?</string>
     <string name="blocked_keywords">अवरुद्ध कीवर्ड</string>
     <string name="manage_blocked_keywords">अवरुद्ध कीवर्ड प्रबंधित करें</string>
     <string name="not_blocking_keywords">आप किसी भी कीवर्ड को ब्लॉक नहीं कर रहे हैं. आप यहां मौजूद सभी संदेशों को ब्लॉक करने के लिए कीवर्ड जोड़ सकते हैं।</string>
@@ -96,11 +94,7 @@
     <string name="mark_as_unread">अपठित के रूप में चिह्नित करें</string>
     <string name="unarchive">संग्रह से निकालें</string>
     <string name="archived_conversations">संग्रहालय</string>
-    <string name="restore">पुनर्स्थापित</string>
     <string name="delete_whole_conversation_confirmation">क्या आप वाकई इस वार्तालाप के सभी संदेशों को हटाना चाहते हैं?</string>
-    <string name="restore_all_messages">सभी संदेश पुनर्स्थापित करें</string>
-    <string name="empty_recycle_bin_messages_confirmation">क्या आप वाकई रीसायकल बिन खाली करना चाहते हैं? संदेश स्थायी रूप से खो जायेंगे।</string>
-    <string name="skip_the_recycle_bin_messages">रीसायकल बिन छोड़ें, संदेशों को सीधे हटाएं</string>
     <plurals name="delete_messages">
         <item quantity="one">%d संदेश</item>
         <item quantity="other">%d संदेश</item>

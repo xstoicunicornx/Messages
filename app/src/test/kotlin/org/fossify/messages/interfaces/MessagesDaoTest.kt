@@ -3,7 +3,6 @@ package org.fossify.messages.interfaces
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.models.Message
-import org.fossify.messages.models.RecycleBinMessage
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,65 +31,6 @@ class MessagesDaoTest {
     private fun List<Message>.ids() = map { it.id }.toSet()
 
     @Test
-    fun `recycled messages are listed in the bin and hidden from non-recycled thread queries`() {
-        dao.insertMessages(testMessage(1), testMessage(2), testMessage(3, threadId = 2))
-        dao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
-
-        assertEquals(setOf(2L), dao.getAllRecycleBinMessages().ids())
-        assertEquals(setOf(1L), dao.getNonRecycledThreadMessages(1).ids())
-        assertEquals(setOf(2L), dao.getThreadMessagesFromRecycleBin(1).ids())
-        assertTrue(dao.getThreadMessagesFromRecycleBin(2).isEmpty())
-        assertEquals(setOf(1L, 2L), dao.getThreadMessages(1).ids())
-    }
-
-    @Test
-    fun `restoring a message returns it to its thread`() {
-        dao.insertMessages(testMessage(1), testMessage(2))
-        dao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
-        dao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
-
-        dao.deleteFromRecycleBin(1, isMMS = false)
-
-        assertEquals(setOf(1L), dao.getNonRecycledThreadMessages(1).ids())
-        assertEquals(setOf(2L), dao.getAllRecycleBinMessages().ids())
-        assertEquals(2, dao.getAll().size)
-    }
-
-    @Test
-    fun `restoring all messages of a thread leaves other threads in the bin`() {
-        dao.insertMessages(testMessage(1, threadId = 1), testMessage(2, threadId = 2))
-        dao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
-        dao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
-
-        dao.deleteThreadMessagesFromRecycleBin(1)
-
-        assertEquals(setOf(1L), dao.getNonRecycledThreadMessages(1).ids())
-        assertEquals(setOf(2L), dao.getAllRecycleBinMessages().ids())
-    }
-
-    @Test
-    fun `old recycle bin messages are those deleted strictly before the cutoff`() {
-        dao.insertMessages(testMessage(1), testMessage(2), testMessage(3), testMessage(4))
-        dao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 999))
-        dao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 1000))
-        dao.insertRecycleBinEntry(RecycleBinMessage(3, isMMS = false, deletedTS = 1001))
-
-        assertEquals(setOf(1L), dao.getOldRecycleBinMessages(timestamp = 1000).ids())
-    }
-
-    @Test
-    fun `re-caching a recycled message keeps it in the recycle bin`() {
-        dao.insertMessages(testMessage(1, body = "old"))
-        dao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
-
-        dao.insertMessages(testMessage(1, body = "new"))
-        dao.insertOrUpdate(testMessage(1, body = "newer"))
-
-        assertEquals("newer", dao.getAllRecycleBinMessages().single().body)
-        assertTrue(dao.getNonRecycledThreadMessages(1).isEmpty())
-    }
-
-    @Test
     fun `insertOrIgnore keeps the existing message and reports the conflict`() {
         dao.insertOrUpdate(testMessage(1, body = "original"))
 
@@ -112,45 +52,36 @@ class MessagesDaoTest {
     }
 
     @Test
-    fun `delete removes the message and its recycle bin entry`() {
+    fun `delete removes only that message`() {
         dao.insertMessages(testMessage(1), testMessage(2))
-        dao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
-        dao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
 
         dao.delete(1, isMMS = false)
 
         assertEquals(setOf(2L), dao.getAll().ids())
-        assertEquals(1, dao.getArchivedCount())
     }
 
     @Test
-    fun `deleting thread messages clears their bin entries and leaves other threads alone`() {
+    fun `deleting thread messages leaves other threads alone`() {
         dao.insertMessages(
             testMessage(1, threadId = 1),
             testMessage(2, threadId = 1),
             testMessage(3, threadId = 2),
         )
-        dao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
-        dao.insertRecycleBinEntry(RecycleBinMessage(3, isMMS = false, deletedTS = 100))
 
         dao.deleteThreadMessages(1)
 
         assertEquals(setOf(3L), dao.getAll().ids())
-        assertEquals(setOf(3L), dao.getAllRecycleBinMessages().ids())
-        assertEquals(1, dao.getArchivedCount())
     }
 
     @Test
-    fun `scheduled message queries exclude recycled and unscheduled messages`() {
+    fun `scheduled message queries exclude unscheduled messages`() {
         dao.insertMessages(
             testMessage(1, threadId = 1, isScheduled = true),
-            testMessage(2, threadId = 1, isScheduled = true),
-            testMessage(3, threadId = 1),
-            testMessage(4, threadId = 2, isScheduled = true),
+            testMessage(2, threadId = 1),
+            testMessage(3, threadId = 2, isScheduled = true),
         )
-        dao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
 
-        assertEquals(setOf(1L, 4L), dao.getAllScheduledMessages().ids())
+        assertEquals(setOf(1L, 3L), dao.getAllScheduledMessages().ids())
         assertEquals(setOf(1L), dao.getScheduledThreadMessages(1).ids())
     }
 
@@ -197,18 +128,6 @@ class MessagesDaoTest {
     }
 
     @Test
-    fun `recycle bin count matches the messages listed in the bin`() {
-        dao.insertMessages(testMessage(1, threadId = 1), testMessage(2, threadId = 2))
-        dao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
-        dao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
-
-        // Clearing a thread's cached messages leaves its recycle bin entries behind.
-        dao.deleteAllThreadMessages(1)
-
-        assertEquals(dao.getAllRecycleBinMessages().size, dao.getArchivedCount())
-    }
-
-    @Test
     fun `sms and mms sharing a provider id are cached separately`() {
         dao.insertMessages(
             testMessage(7, threadId = 1, body = "sms", isMMS = false),
@@ -219,31 +138,12 @@ class MessagesDaoTest {
     }
 
     @Test
-    fun `recycling a message leaves the other provider's message with the same id alone`() {
-        dao.insertMessages(testMessage(7, isMMS = false, body = "sms"), testMessage(7, isMMS = true, body = "mms"))
-        dao.insertRecycleBinEntry(RecycleBinMessage(7, isMMS = true, deletedTS = 100))
-
-        assertEquals("mms", dao.getAllRecycleBinMessages().single().body)
-        assertEquals("sms", dao.getNonRecycledThreadMessages(1).single().body)
-        assertEquals(1, dao.getArchivedCount())
-
-        dao.deleteFromRecycleBin(7, isMMS = false)
-        assertEquals("mms", dao.getAllRecycleBinMessages().single().body)
-
-        dao.deleteFromRecycleBin(7, isMMS = true)
-        assertTrue(dao.getAllRecycleBinMessages().isEmpty())
-    }
-
-    @Test
     fun `deleting a message leaves the other provider's message with the same id alone`() {
         dao.insertMessages(testMessage(7, isMMS = false, body = "sms"), testMessage(7, isMMS = true, body = "mms"))
-        dao.insertRecycleBinEntry(RecycleBinMessage(7, isMMS = false, deletedTS = 100))
-        dao.insertRecycleBinEntry(RecycleBinMessage(7, isMMS = true, deletedTS = 100))
 
         dao.delete(7, isMMS = false)
 
         assertEquals("mms", dao.getAll().single().body)
-        assertEquals("mms", dao.getAllRecycleBinMessages().single().body)
     }
 
     @Test
@@ -253,18 +153,6 @@ class MessagesDaoTest {
         dao.markRead(7, isMMS = true)
 
         assertEquals(mapOf(false to false, true to true), dao.getAll().associate { it.isMMS to it.read })
-    }
-
-    @Test
-    fun `restoring a thread from the bin matches entries by provider too`() {
-        dao.insertMessages(testMessage(7, threadId = 1, isMMS = false), testMessage(7, threadId = 2, isMMS = true))
-        dao.insertRecycleBinEntry(RecycleBinMessage(7, isMMS = false, deletedTS = 100))
-        dao.insertRecycleBinEntry(RecycleBinMessage(7, isMMS = true, deletedTS = 100))
-
-        dao.deleteThreadMessagesFromRecycleBin(1)
-
-        assertTrue(dao.getThreadMessagesFromRecycleBin(1).isEmpty())
-        assertEquals(setOf(7L), dao.getThreadMessagesFromRecycleBin(2).ids())
     }
 
     @Test

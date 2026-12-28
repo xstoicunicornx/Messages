@@ -20,11 +20,9 @@
     <string name="conversation_name">વાતચીતનું નામ</string>
     <string name="archived_conversations">સંગ્રહાલય</string>
     <string name="message_details">સંદેશ વિવરણ</string>
-    <string name="restore_whole_conversation_confirmation">પાકુ આ વાતચીતના બધા સંદેશો તમને પુનઃસ્થાપિત કરવા છે?</string>
     <string name="error_radio_turned_off">સંદેશ મોકલી શકાયા નથી (રેડિયો બંધ છે)</string>
     <string name="messages">સંદેશો</string>
     <string name="message_details_received_at">પ્રાપ્ત થવાનો સમય</string>
-    <string name="restore_all_messages">બધા સંદેશો પુનઃસ્થાપિત કરો</string>
     <string name="import_messages">સંદેશો ઇમ્પોર્ટ કરો</string>
     <string name="attachment">આ ઉમેરો</string>
     <string name="no_conversations_found">કોઈ સંગ્રહિત વાતચીત મળી નથી</string>
@@ -55,10 +53,7 @@
     <string name="mark_as_unread">નથી વાંચ્યું</string>
     <string name="show_archived_conversations">સંગ્રહ કરેલા વાતચીત દેખાડો</string>
     <string name="no_archived_conversations">કોઈ સંગ્રહ કરેલા વાતચીત મળ્યા નહીં</string>
-    <string name="restore">પુનઃસ્થાપિત</string>
-    <string name="skip_the_recycle_bin_messages">કચરાપેટી છોડો, સીધા બધા સંદેશો કાઢી નાખો</string>
     <string name="delete_whole_conversation_confirmation">પાકુ આ વાતચીત માંથી બધા સંદેશો કાઢી નાખવા છે?</string>
-    <string name="restore_confirmation">પાક્કું તમને %s રિસ્ટોર કરવું છે ?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d વાતચીત</item>
         <item quantity="other">%d વાતો</item>
@@ -84,7 +79,6 @@
     <string name="import_blocked_keywords">અવરોધિત કીવર્ડ ઈમ્પોર્ટ કરો</string>
     <string name="error_service_is_unavailable">સંદેશ મોકલી શકાયા નથી (સેવા ઉપલબ્ધ નથી)</string>
     <string name="empty_destination_address">ખાલી નંબર પર સંદેશ નહી મોકલી શકો</string>
-    <string name="empty_recycle_bin_messages_confirmation">પાકુ તમને કચરાપેટી ખાલી કરવી છે? બધા સંદેશો સદા માટે જતા રહેશે.</string>
     <string name="archive">સંગ્રહાલય</string>
     <string name="export_sms">SMS એક્સપોર્ટ કરો</string>
     <string name="export_mms">MMS એક્સપોર્ટ કરો</string>

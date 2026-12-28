@@ -39,7 +39,6 @@
     <string name="add_a_blocked_keyword">Pievienot liegto atslēgvārdu</string>
     <string name="invalid_short_code">Nevar atbildēt uz īsajiem kodiem kā šis</string>
     <string name="no_archived_conversations">Netika atrasta neviena arhivēta saruna</string>
-    <string name="restore">Atjaunot</string>
     <string name="app_launcher_name">Ziņojumi</string>
     <string name="no_conversations_found">Netika atrasta neviena saglabāta saruna</string>
     <string name="show_character_counter">Rādīt rakstzīmju skaitītāju ziņojumu rakstīšanas laikā</string>
@@ -67,10 +66,7 @@
     <string name="archive">Arhīvs</string>
     <string name="archive_emptied_successfully">Arhīvs tika sekmīgi iztukšots</string>
     <string name="empty_archive_confirmation">Vai tiešām iztukšot arhīvu? Visas arhivētās sarunas tiks neatgriezeniski izdzēstas.</string>
-    <string name="empty_recycle_bin_messages_confirmation">Vai tiešām iztukšot atkritni? Ziņojumi tiks neatgriezeniski zaudēti.</string>
     <string name="archive_confirmation">Vai tiešām arhivēt %s?</string>
-    <string name="restore_whole_conversation_confirmation">Vai tiešām atjaunot visus šīs sarunas ziņojumus?</string>
-    <string name="restore_confirmation">Vai tiešām atjaunot %s?</string>
     <string name="blocked_keywords">Liegtie atslēgvārdi</string>
     <string name="not_blocking_keywords">Netiek liegts neviens atslēgvārds. Šeit var pievienot atslēgvārdus, lai aizturētu visus ziņojumus, kuri tos satur.</string>
     <string name="lock_screen_visibility">Paziņojumu redzamība aizslēgšanas ekrānā</string>
@@ -115,9 +111,7 @@
     <string name="update_message">Atjaunināt ziņojumu</string>
     <string name="scheduled_message">Ieplānots ziņojums</string>
     <string name="unable_to_save_message">Nav iespējams saglabāt ziņojumu telefonijas datubāzē</string>
-    <string name="restore_all_messages">Atjaunot visus ziņojumus</string>
     <string name="suggestions">Ieteikumi</string>
-    <string name="skip_the_recycle_bin_messages">Izlaist atkritni, izdzēst ziņojumus uzreiz</string>
     <string name="faq_1_text">Diemžēl tas ir nepieciešams MMS pielikumu nosūtīšanai. Nevarēšana nosūtīt MMS būtu ļoti liels trūkums salīdzinājumā ar citām lietotnēm, tādēļ mēs izlēmām rīkoties šādi. Tomēr, kā ierasts, šeit nav nekādu reklāmu, izsekošanas vai datu apkopošanas, internets tiek izmantots tikai MMS nosūtīšanai.</string>
     <string name="keep_conversations_archived">Paturēt sarunas arhivētas</string>
     <string name="faq_4_text">Lietotnes iestatījumos nepieciešams iespējot “Nosūtīt kopu ziņas kā MMS”. Tas nodrošinās, ka kopu ziņas tiek pareizi nosūtītas kā MMS, ļaujot visiem dalībniekiem redzēt citam cita atbildes.</string>

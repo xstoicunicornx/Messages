@@ -99,15 +99,9 @@
     <string name="message_details_sender">Seoltóir</string>
     <string name="delete_whole_conversation_confirmation">An bhfuil tú cinnte gur mhaith leat gach teachtaireacht den chomhrá seo a scriosadh?</string>
     <string name="archive">Cartlann</string>
-    <string name="restore">Athchóirigh</string>
-    <string name="restore_all_messages">Athchóirigh gach teachtaireacht</string>
-    <string name="empty_recycle_bin_messages_confirmation">An bhfuil tú cinnte gur mhaith leat an Araid Athchúrsála a fholmhú? Caillfear na teachtaireachtaí go buan.</string>
-    <string name="skip_the_recycle_bin_messages">Léim ar an Araid Athchúrsála, scrios teachtaireachtaí go díreach</string>
     <string name="export_messages">Easpórtáil teachtaireachtaí</string>
-    <string name="restore_whole_conversation_confirmation">An bhfuil tú cinnte gur mhaith leat gach teachtaireacht den chomhrá seo a aischur?</string>
     <string name="add_a_blocked_keyword">Cuir eochairfhocal bactha leis</string>
     <string name="sender_and_message">Seoltóir agus teachtaireacht</string>
-    <string name="restore_confirmation">An bhfuil tú cinnte gur mhaith leat %s a chur ar ais?</string>
     <string name="blocked_keywords">Eochairfhocail blocáilte</string>
     <string name="lock_screen_visibility">Infheictheacht fógra scáileáin faoi ghlas</string>
     <string name="not_blocking_keywords">Níl tú ag cur bac ar eochairfhocail ar bith. Is féidir leat eochairfhocail a chur leis anseo chun bac a chur ar gach teachtaireacht ina bhfuil siad.</string>

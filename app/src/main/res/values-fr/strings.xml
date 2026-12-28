@@ -55,14 +55,8 @@
     <string name="no_archived_conversations">Aucune conversation archivée n\'a été trouvée</string>
     <string name="archive_emptied_successfully">L\'archive a été vidée avec succès</string>
     <string name="empty_archive_confirmation">Voulez-vous vraiment vider l\'archive \? Toutes les conversations archivées seront définitivement perdues.</string>
-    <string name="restore">Restaurer</string>
-    <string name="restore_all_messages">Restaurer tous les messages</string>
-    <string name="empty_recycle_bin_messages_confirmation">Voulez-vous vraiment vider la corbeille \? Les messages seront définitivement perdus.</string>
-    <string name="skip_the_recycle_bin_messages">Ignorer la corbeille, supprimer les messages directement</string>
     <string name="delete_whole_conversation_confirmation">Voulez-vous vraiment supprimer tous les messages de cette conversation \?</string>
     <string name="archive_confirmation">Voulez-vous vraiment archiver %s \?</string>
-    <string name="restore_whole_conversation_confirmation">Voulez-vous vraiment restaurer tous les messages de cette conversation \?</string>
-    <string name="restore_confirmation">Voulez-vous vraiment restaurer %s \?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d conversation</item>
         <item quantity="many">%d conversations</item>

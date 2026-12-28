@@ -55,7 +55,6 @@ import org.fossify.messages.R
 import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
-import org.fossify.messages.extensions.checkAndDeleteOldRecycleBinMessages
 import org.fossify.messages.extensions.sendOverdueScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
@@ -98,7 +97,6 @@ class MainActivity : SimpleActivity() {
 
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))
 
-        checkAndDeleteOldRecycleBinMessages()
         loadMessages()
 
         if (checkAppSideloading()) {
@@ -183,7 +181,6 @@ class MainActivity : SimpleActivity() {
 
         binding.mainMenu.requireToolbar().setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.show_recycle_bin -> launchRecycleBin()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.show_unknown_senders -> launchUnknownSenders()
                 R.id.settings -> launchSettings()
@@ -196,7 +193,6 @@ class MainActivity : SimpleActivity() {
 
     private fun refreshMenuItems() {
         binding.mainMenu.requireToolbar().menu.apply {
-            findItem(R.id.show_recycle_bin).isVisible = config.useRecycleBin
             findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
             findItem(R.id.show_unknown_senders).isVisible = config.silenceUnknownSenders
         }
@@ -657,11 +653,6 @@ class MainActivity : SimpleActivity() {
                 (currAdapter as SearchResultsAdapter).updateItems(searchResults, searchedText)
             }
         }
-    }
-
-    private fun launchRecycleBin() {
-        hideKeyboard()
-        startActivity(Intent(applicationContext, RecycleBinConversationsActivity::class.java))
     }
 
     private fun launchArchivedConversations() {

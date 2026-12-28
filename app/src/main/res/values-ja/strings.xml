@@ -91,24 +91,18 @@
     <string name="show_archived_conversations">アーカイブされた会話を表示する</string>
     <string name="archive">アーカイブ</string>
     <string name="no_archived_conversations">アーカイブされた会話が見つかりませんでした</string>
-    <string name="restore_all_messages">すべてのメッセージを復元する</string>
-    <string name="restore">復元</string>
     <string name="enable_custom_notifications">カスタム通知を有効にする</string>
     <string name="keyword">キーワード</string>
     <string name="blocked_keywords">ブロックされたキーワード</string>
     <string name="manage_blocked_keywords">ブロックされたキーワードを管理する</string>
     <string name="add_a_blocked_keyword">ブロックされたキーワードを追加する</string>
     <string name="not_blocking_keywords">キーワードをブロックしていません。 ここでキーワードを追加して、それらを含むすべてのメッセージをブロックすることができます。</string>
-    <string name="skip_the_recycle_bin_messages">ごみ箱に入れずメッセージを直接削除</string>
     <string name="attachment_sized_exceeds_max_limit">添付ファイルのサイズがMMSの制限を超えています</string>
     <string name="message_details_sent_at">送信時間</string>
     <string name="message_details_received_at">受信時間</string>
     <string name="archive_emptied_successfully">アーカイブを空にしました</string>
     <string name="empty_archive_confirmation">アーカイブを空にしてよろしいですか？全ての会話は完全に消去されます。</string>
-    <string name="empty_recycle_bin_messages_confirmation">ごみ箱を空にしてよろしいですか？メッセージは完全に消去されます。</string>
-    <string name="restore_confirmation">%sを復元してよろしいですか？</string>
     <string name="archive_confirmation">%sをアーカイブしてよろしいですか？</string>
-    <string name="restore_whole_conversation_confirmation">この会話の全てのメッセージを復元してよろしいですか？</string>
     <string name="couldnt_download_mms">MMSをダウンロードできませんでした</string>
     <string name="keep_conversations_archived">会話をアーカイブに保存する</string>
 </resources>

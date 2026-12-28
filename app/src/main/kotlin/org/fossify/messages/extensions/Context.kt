@@ -40,8 +40,6 @@ import org.fossify.commons.extensions.queryCursor
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.trimToComparableNumber
-import org.fossify.commons.helpers.DAY_SECONDS
-import org.fossify.commons.helpers.MONTH_SECONDS
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.SimpleContactsHelper
@@ -77,7 +75,6 @@ import org.fossify.messages.models.Draft
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.NamePhoto
-import org.fossify.messages.models.RecycleBinMessage
 import org.xmlpull.v1.XmlPullParserException
 import java.io.FileNotFoundException
 import kotlin.time.Duration.Companion.minutes
@@ -895,60 +892,6 @@ fun Context.deleteConversation(threadId: Long) {
     }
     if(shortcutHelper.getShortcut(threadId) != null) {
         shortcutHelper.removeShortcutForThread(threadId)
-    }
-}
-
-fun Context.checkAndDeleteOldRecycleBinMessages(callback: (() -> Unit)? = null) {
-    if (
-        config.useRecycleBin
-        && config.lastRecycleBinCheck < System.currentTimeMillis() - DAY_SECONDS * 1000
-    ) {
-        config.lastRecycleBinCheck = System.currentTimeMillis()
-        ensureBackgroundThread {
-            try {
-                messagesDB.getOldRecycleBinMessages(
-                    timestamp = System.currentTimeMillis() - MONTH_SECONDS * 1000L
-                ).forEach { message ->
-                    deleteMessage(message.id, message.isMMS)
-                }
-                callback?.invoke()
-            } catch (_: Exception) {
-            }
-        }
-    }
-}
-
-fun Context.emptyMessagesRecycleBin() {
-    val messages = messagesDB.getAllRecycleBinMessages()
-    for (message in messages) {
-        deleteMessage(message.id, message.isMMS)
-    }
-}
-
-fun Context.emptyMessagesRecycleBinForConversation(threadId: Long) {
-    val messages = messagesDB.getThreadMessagesFromRecycleBin(threadId)
-    for (message in messages) {
-        deleteMessage(message.id, message.isMMS)
-    }
-}
-
-fun Context.restoreAllMessagesFromRecycleBinForConversation(threadId: Long) {
-    messagesDB.deleteThreadMessagesFromRecycleBin(threadId)
-}
-
-fun Context.moveMessageToRecycleBin(id: Long, isMMS: Boolean) {
-    try {
-        messagesDB.insertRecycleBinEntry(RecycleBinMessage(id, isMMS, System.currentTimeMillis()))
-    } catch (e: Exception) {
-        showErrorToast(e)
-    }
-}
-
-fun Context.restoreMessageFromRecycleBin(id: Long, isMMS: Boolean) {
-    try {
-        messagesDB.deleteFromRecycleBin(id, isMMS)
-    } catch (e: Exception) {
-        showErrorToast(e)
     }
 }
 

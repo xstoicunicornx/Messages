@@ -88,12 +88,7 @@
     <string name="unarchive">Dezarhivează</string>
     <string name="no_archived_conversations">Nu au fost găsite conversații arhivate</string>
     <string name="archive_emptied_successfully">Arhiva a fost golită cu succes</string>
-    <string name="restore_all_messages">Restaurează toate mesajele</string>
-    <string name="empty_recycle_bin_messages_confirmation">Sigur dorești să golești Coșul de reciclare? Mesajele se vor pierde definitiv.</string>
-    <string name="skip_the_recycle_bin_messages">Omite Coșul de reciclare, șterge direct mesajele</string>
     <string name="archive_confirmation">Sigur dorești să arhivezi %s?</string>
-    <string name="restore_whole_conversation_confirmation">Sigur dorești să restabilești toate mesajele acestei conversații?</string>
-    <string name="restore_confirmation">Sigur dorești să restaurezi %s?</string>
     <string name="keyword">Cuvânt cheie</string>
     <string name="blocked_keywords">Cuvinte cheie blocate</string>
     <string name="manage_blocked_keywords">Gestionează cuvintele cheie blocate</string>
@@ -108,7 +103,6 @@
     <string name="attachment_sized_exceeds_max_limit">Dimensiunea atașamentului depășește limita maximă MMS</string>
     <string name="couldnt_download_mms">Nu s-a putut descărca MMS</string>
     <string name="duplicate_item_warning">Elementul duplicat nu a fost inclus</string>
-    <string name="restore">Restaurare</string>
     <string name="enable_custom_notifications">Activează notificările personalizate</string>
     <string name="error_service_is_unavailable">Nu s-a putut trimite mesajul, serviciul nu este disponibil</string>
     <string name="faq_3_title">Aplicația acceptă mesajele programate?</string>

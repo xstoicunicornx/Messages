@@ -91,9 +91,6 @@
     <string name="empty_archive">Hapus semua percakapan yang diarsipkan</string>
     <string name="me">Saya</string>
     <string name="unarchive">Tidak diarsipkan</string>
-    <string name="restore">Pulihkan</string>
-    <string name="restore_all_messages">Pulihkan semua pesan</string>
-    <string name="restore_confirmation">Anda yakin ingin memulihkan %s?</string>
     <string name="export_sms">Ekspor SMS</string>
     <string name="import_messages">Impir pesan</string>
     <string name="import_sms">Impor SMS</string>
@@ -105,10 +102,7 @@
     <string name="not_blocking_keywords">Anda belum memblokir kata kunci apa pun. Anda dapat menambahkan kata kunci di sini untuk memblokir semua pesan yang mengandung kata kunci tersebut.</string>
     <string name="messages">Pesan</string>
     <string name="manage_blocked_keywords">Kelola kata kunci yang diblokir</string>
-    <string name="empty_recycle_bin_messages_confirmation">Anda yakin ingin mengosongkan Keranjang Sampah? Pesan-pesan di dalamnya akan hilang secara permanen.</string>
-    <string name="skip_the_recycle_bin_messages">Lewati Keranjang Sampah, hapus pesan secara langsung</string>
     <string name="archive_confirmation">Anda yakin ingin mengarsipkan %s?</string>
-    <string name="restore_whole_conversation_confirmation">Anda yakin ingin memulihkan semua pesan dari percakapan ini?</string>
     <string name="add_a_blocked_keyword">Tambahkan kata kunci yang diblokir</string>
     <string name="export_blocked_keywords">Ekspor kata kunci yang diblokir</string>
     <string name="import_blocked_keywords">Impor kata kunci yang diblokir</string>

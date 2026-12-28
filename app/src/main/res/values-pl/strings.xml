@@ -60,14 +60,8 @@
     <string name="no_archived_conversations">Nie znaleziono zarchiwizowanych rozmów</string>
     <string name="archive_emptied_successfully">Archiwum zostało opróżnione</string>
     <string name="empty_archive_confirmation">Czy opróżnić archiwum\? Wszystkie zarchiwizowane rozmowy zostaną utracone bezpowrotnie.</string>
-    <string name="restore">Przywróć</string>
-    <string name="restore_all_messages">Przywróć wszystkie wiadomości</string>
-    <string name="empty_recycle_bin_messages_confirmation">Czy opróżnić kosz\? Wiadomości zostaną utracone bezpowrotnie.</string>
-    <string name="skip_the_recycle_bin_messages">Pomiń kosz, usuń bezpośrednio</string>
     <string name="delete_whole_conversation_confirmation">Czy usunąć wszystkie wiadomości z tej rozmowy\?</string>
     <string name="archive_confirmation">Czy zarchiwizować %s\?</string>
-    <string name="restore_whole_conversation_confirmation">Czy przywrócić wszystkie wiadomości z tej rozmowy\?</string>
-    <string name="restore_confirmation">Czy przywrócić %s\?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d rozmowę</item>
         <item quantity="few">%d rozmowy</item>

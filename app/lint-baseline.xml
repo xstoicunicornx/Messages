@@ -472,17 +472,6 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.restore_whole_conversation_confirmation` appears to be unused"
-        errorLine1="    &lt;string name=&quot;restore_whole_conversation_confirmation&quot;>Are you sure you want to restore all messages of this conversation?&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="79"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.keywords` appears to be unused"
         errorLine1="    &lt;string name=&quot;keywords&quot;>Keywords&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~">
@@ -765,17 +754,6 @@
             file="src/main/kotlin/org/fossify/messages/helpers/Config.kt"
             line="147"
             column="45"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        set(keepConversationsArchived) = prefs.edit()"
-        errorLine2="                                         ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/fossify/messages/helpers/Config.kt"
-            line="152"
-            column="42"/>
     </issue>
 
     <issue

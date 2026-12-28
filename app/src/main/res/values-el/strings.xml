@@ -57,14 +57,8 @@
     <string name="no_archived_conversations">Δεν βρέθηκαν αρχειοθετημένες συνομιλίες</string>
     <string name="archive_emptied_successfully">Το αρχείο άδειασε με επιτυχία</string>
     <string name="empty_archive_confirmation">Είστε σίγουροι ότι θέλετε να αδειάσετε το αρχείο; Όλες οι αρχειοθετημένες συνομιλίες θα χαθούν οριστικά.</string>
-    <string name="restore">Επαναφορά</string>
-    <string name="restore_all_messages">Επαναφορά όλων των μηνυμάτων</string>
-    <string name="empty_recycle_bin_messages_confirmation">Είστε σίγουροι ότι θέλετε να αδειάσετε τον Κάδο Ανακύκλωσης; Τα μηνύματα θα χαθούν οριστικά.</string>
-    <string name="skip_the_recycle_bin_messages">Παρακάμψτε τον Κάδο Ανακύκλωσης, διαγράψτε τα μηνύματα απευθείας</string>
     <string name="delete_whole_conversation_confirmation">Είστε βέβαιοι ότι θέλετε να διαγράψετε όλα τα μηνύματα αυτής της συνομιλίας;</string>
     <string name="archive_confirmation">Σίγουρα θέλετε να αρχειοθετήσετε %s;</string>
-    <string name="restore_whole_conversation_confirmation">Είστε σίγουροι ότι θέλετε να επαναφέρετε όλα τα μηνύματα αυτής της συνομιλίας;</string>
-    <string name="restore_confirmation">Είστε σίγουροι ότι θέλετε να επαναφέρετε το %s;</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d συνομιλία</item>
         <item quantity="other">%d συνομιλίες</item>

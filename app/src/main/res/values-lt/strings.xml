@@ -83,8 +83,6 @@
     <string name="send_now">Siųsti dabar</string>
     <string name="message_details">Išsami informacija apie žinutę</string>
     <string name="message_details_sender">Siuntėjas</string>
-    <string name="restore">Atkurti</string>
-    <string name="restore_all_messages">Atkurti visas žinutes</string>
     <string name="message_details_received_at">Gauta</string>
     <string name="message_details_receiver">Gavėjas</string>
     <string name="no_archived_conversations">Nerasta jokių archyvuotų pokalbių</string>

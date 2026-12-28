@@ -58,14 +58,8 @@
     <string name="no_archived_conversations">No se han encontrado conversaciones archivadas</string>
     <string name="archive_emptied_successfully">El archivo se ha vaciado correctamente</string>
     <string name="empty_archive_confirmation">¿Estás seguro de que quieres vaciar el archivo\? Todas las conversaciones archivadas se perderán permanentemente.</string>
-    <string name="restore">Restaurar</string>
-    <string name="restore_all_messages">Restaurar todos los mensajes</string>
-    <string name="empty_recycle_bin_messages_confirmation">¿Estás seguro de que quieres vaciar la papelera de reciclaje\? Los mensajes se perderán definitivamente.</string>
-    <string name="skip_the_recycle_bin_messages">Olvídate de la papelera de reciclaje, borra los mensajes directamente</string>
     <string name="delete_whole_conversation_confirmation">¿Estás seguro que quieres eliminar todos los mensajes en esta conversación\?</string>
     <string name="archive_confirmation">¿Seguro que quieres archivar %s\?</string>
-    <string name="restore_whole_conversation_confirmation">¿Estás seguro de que quieres restaurar todos los mensajes de esta conversación\?</string>
-    <string name="restore_confirmation">¿Estás seguro de que quieres restaurar %s\?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d conversación</item>
         <item quantity="many">%d conversaciones</item>

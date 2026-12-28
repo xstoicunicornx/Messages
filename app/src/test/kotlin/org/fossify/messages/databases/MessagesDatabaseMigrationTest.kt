@@ -145,9 +145,8 @@ class MessagesDatabaseMigrationTest {
         db.execSQL(
             "INSERT INTO messages (id, body, type, status, participants, date, read, thread_id, is_mms, attachment, " +
                 "sender_phone_number, sender_name, sender_photo_uri, subscription_id, is_scheduled) " +
-                "VALUES (42, 'recycled body', 1, -1, '[]', 90, 1, 5, 0, 'null', '+15550005', 'Ann', '', 0, 0)"
+                "VALUES (42, 'cached body', 1, -1, '[]', 90, 1, 5, 0, 'null', '+15550005', 'Ann', '', 0, 0)"
         )
-        db.execSQL("INSERT INTO recycle_bin_messages (id, is_mms, deleted_ts) VALUES (42, 0, 1234)")
         db.execSQL("INSERT INTO drafts (thread_id, body, date) VALUES (5, 'unsent', 777)")
     }
 
@@ -157,12 +156,12 @@ class MessagesDatabaseMigrationTest {
         assertEquals("Custom", conversation.title)
         assertTrue(conversation.usesCustomTitle)
         assertEquals(3, conversation.unreadCount)
-        assertEquals("stored snippet", conversation.snippet)
+        // the snippet comes from the latest cached message
+        assertEquals("cached body", conversation.snippet)
 
-        val recycled = db.MessagesDao().getAllRecycleBinMessages().single()
-        assertEquals(42L, recycled.id)
-        assertEquals(listOf(recycled), db.MessagesDao().getOldRecycleBinMessages(timestamp = 1235))
-        assertEquals("recycled body", db.ConversationsDao().getAllWithMessagesInRecycleBin().single().snippet)
+        val message = db.MessagesDao().getThreadMessages(5).single()
+        assertEquals(42L, message.id)
+        assertTrue(message.read)
 
         assertEquals("unsent", db.DraftsDao().getDraftById(5)?.body)
     }

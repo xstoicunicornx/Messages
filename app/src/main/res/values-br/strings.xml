@@ -42,7 +42,6 @@
     <string name="keywords">Gerioù-alc\'hwez</string>
     <string name="keyword">Ger-alc\'hwez</string>
     <string name="messages">Kemennadennoù</string>
-    <string name="restore">Adsevel</string>
     <string name="archive">Diell</string>
     <string name="message_details_sender">Kaser</string>
     <string name="archived_conversations">Diell</string>
@@ -94,13 +93,8 @@
     <string name="archive_emptied_successfully">Goullonderet eo bet an dielloù gant berzh</string>
     <string name="empty_archive_confirmation">Ha sur oc\'h e fell deoc\'h goullonderiñ an dielloù ? An holl gaozeadennoù diellet a vo kollet da viken.</string>
     <string name="keep_conversations_archived">Derc\'hel ar c\'haozeadennoù diellet</string>
-    <string name="restore_all_messages">Adsevel an holl gemennadennoù</string>
-    <string name="empty_recycle_bin_messages_confirmation">Ha sur oc\'h e fell deoc\'h goullonderiñ ar pod-lastez ? Ar c\'hemennadennoù a vo kollet da viken.</string>
-    <string name="skip_the_recycle_bin_messages">Dilemel ar c\'hemennadennoù da vat hep tremen dre ar pod-lastez</string>
     <string name="delete_whole_conversation_confirmation">Ha sur oc\'h e fell deoc\'h dilemel holl kemennadennoù ar gaozeadenn-mañ ?</string>
     <string name="archive_confirmation">Ha sur oc\'h e fell deoc\'h diellañ %s ?</string>
-    <string name="restore_whole_conversation_confirmation">Ha sur oc\'h e fell deoc\'h adsevel holl kemennadennoù ar gaozeadenn-mañ ?</string>
-    <string name="restore_confirmation">Ha sur oc\'h e fell deoc\'h adsevel %s ?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d gaozeadenn</item>
         <item quantity="two">%d gaozeadenn</item>

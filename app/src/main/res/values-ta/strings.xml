@@ -87,13 +87,7 @@
     <string name="archive_emptied_successfully">காப்பகம் வெற்றிகரமாக வெறுமை செய்யப்பட்டது</string>
     <string name="empty_archive_confirmation">காப்பகத்தை நிச்சயமாக வெறுமை செய்ய விரும்புகிறீர்களா? காப்பகப்படுத்தப்பட்ட அனைத்து உரையாடல்களும் நிரந்தரமாக இழக்கப்படும்.</string>
     <string name="keep_conversations_archived">உரையாடல்களைக் காப்பகத்திலேயே வைத்திருக்கவும்</string>
-    <string name="restore">மீட்டமை</string>
-    <string name="restore_all_messages">எல்லா செய்திகளையும் மீட்டெடுக்கவும்</string>
-    <string name="empty_recycle_bin_messages_confirmation">மறுசுழற்சி தொட்டியை நிச்சயமாக வெறுமை செய்ய விரும்புகிறீர்களா? செய்திகள் நிரந்தரமாக இழக்கப்படும்.</string>
-    <string name="skip_the_recycle_bin_messages">மறுசுழற்சி தொட்டியைத் தவிர்க்கவும், செய்திகளை நேரடியாக நீக்கவும்</string>
     <string name="archive_confirmation">%s ஐ காப்பகப்படுத்த விரும்புகிறீர்களா?</string>
-    <string name="restore_whole_conversation_confirmation">இந்த உரையாடலின் அனைத்து செய்திகளையும் நிச்சயமாக மீட்டெடுக்க விரும்புகிறீர்களா?</string>
-    <string name="restore_confirmation">%s ஐ நிச்சயமாக மீட்டெடுக்க விரும்புகிறீர்களா?</string>
     <string name="keyword">முக்கிய சொல்</string>
     <string name="blocked_keywords">தடுக்கப்பட்ட முக்கிய வார்த்தைகள்</string>
     <string name="manage_blocked_keywords">தடுக்கப்பட்ட முக்கிய வார்த்தைகளை நிர்வகிக்கவும்</string>

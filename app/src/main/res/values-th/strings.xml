@@ -59,14 +59,8 @@
     <string name="archive_emptied_successfully">ล้างที่เก็บถาวรเรียบร้อยแล้ว</string>
     <string name="empty_archive_confirmation">คุณแน่ใจหรือไม่ว่าต้องการล้างที่เก็บถาวร? การสนทนาที่เก็บถาวรทั้งหมดจะสูญหายอย่างถาวร</string>
     <string name="keep_conversations_archived">เก็บการสนทนาไว้ในที่เก็บถาวร</string>
-    <string name="restore">กู้คืน</string>
-    <string name="restore_all_messages">กู้คืนข้อความทั้งหมด</string>
-    <string name="empty_recycle_bin_messages_confirmation">คุณแน่ใจหรือไม่ว่าต้องการล้างถังขยะ? ข้อความจะสูญหายอย่างถาวร</string>
-    <string name="skip_the_recycle_bin_messages">ข้ามถังขยะ ลบข้อความโดยตรง</string>
     <string name="delete_whole_conversation_confirmation">คุณแน่ใจหรือไม่ว่าต้องการลบข้อความทั้งหมดในการสนทนานี้?</string>
     <string name="archive_confirmation">คุณแน่ใจหรือไม่ว่าต้องการเก็บถาวร %s?</string>
-    <string name="restore_whole_conversation_confirmation">คุณแน่ใจหรือไม่ว่าต้องการกู้คืนข้อความทั้งหมดในการสนทนานี้?</string>
-    <string name="restore_confirmation">คุณแน่ใจหรือไม่ว่าต้องการกู้คืน %s?</string>
     <plurals name="delete_conversations">
         <item quantity="other">%d การสนทนา</item>
     </plurals>

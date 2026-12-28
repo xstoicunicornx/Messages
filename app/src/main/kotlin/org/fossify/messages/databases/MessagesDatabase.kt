@@ -17,7 +17,6 @@ import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Draft
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
-import org.fossify.messages.models.RecycleBinMessage
 
 @Database(
     entities = [
@@ -25,7 +24,6 @@ import org.fossify.messages.models.RecycleBinMessage
         Attachment::class,
         MessageAttachment::class,
         Message::class,
-        RecycleBinMessage::class,
         Draft::class
     ],
     version = 1

@@ -7,7 +7,6 @@
     <string name="send_now">Enviar agora</string>
     <string name="no_archived_conversations">Não existem conversas arquivadas</string>
     <string name="empty_archive_confirmation">Tem a certeza de que pretende limpar o arquivo? Todas as conversas arquivadas serão eliminadas.</string>
-    <string name="restore">Restaurar</string>
     <string name="delete_whole_conversation_confirmation">Tem a certeza de que pretende apagar todas as mensagens desta conversa?</string>
     <string name="archive_confirmation">Tem a certeza de que pretende arquivar %s?</string>
     <string name="no_conversations_found">Não foram encontradas conversas</string>
@@ -76,12 +75,7 @@
     <string name="archived_conversations">Arquivo</string>
     <string name="show_archived_conversations">Mostrar conversas arquivadas</string>
     <string name="unarchive">Desarquivar</string>
-    <string name="empty_recycle_bin_messages_confirmation">Tem a certeza de que pretende esvaziar a reciclagem? As mensagens não poderão ser recuperadas.</string>
-    <string name="skip_the_recycle_bin_messages">Eliminar mensagens sem as colocar na reciclagem</string>
-    <string name="restore_whole_conversation_confirmation">Tem a certeza de que pretende restaurar todas as mensagens desta conversa?</string>
-    <string name="restore_all_messages">Restaurar todas as mensagens</string>
     <string name="archive">Arquivo</string>
-    <string name="restore_confirmation">Tem a certeza de que pretende restaurar %s?</string>
     <string name="export_mms">Exportar MMS</string>
     <string name="import_messages">Importar mensagens</string>
     <string name="import_sms">Importar SMS</string>

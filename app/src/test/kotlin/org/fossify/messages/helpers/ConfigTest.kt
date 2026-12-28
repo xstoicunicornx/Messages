@@ -47,15 +47,13 @@ class ConfigTest {
     }
 
     @Test
-    fun `backup, archive and recycle bin defaults`() {
+    fun `backup and archive defaults`() {
         assertTrue(config.exportSms)
         assertTrue(config.exportMms)
         assertTrue(config.importSms)
         assertTrue(config.importMms)
         assertTrue(config.isArchiveAvailable)
         assertFalse(config.keepConversationsArchived)
-        assertFalse(config.useRecycleBin)
-        assertEquals(0L, config.lastRecycleBinCheck)
     }
 
     @Test

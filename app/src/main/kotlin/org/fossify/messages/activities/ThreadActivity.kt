@@ -124,7 +124,6 @@ import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.deleteScheduledMessage
 import org.fossify.messages.extensions.deleteSmsDraft
 import org.fossify.messages.extensions.dialNumber
-import org.fossify.messages.extensions.emptyMessagesRecycleBinForConversation
 import org.fossify.messages.extensions.filterNotInByKey
 import org.fossify.messages.extensions.getAddresses
 import org.fossify.messages.extensions.getDefaultKeyboardHeight
@@ -142,12 +141,9 @@ import org.fossify.messages.extensions.markMessageRead
 import org.fossify.messages.extensions.markThreadMessagesRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.messagesDB
-import org.fossify.messages.extensions.moveMessageToRecycleBin
 import org.fossify.messages.extensions.onScroll
 import org.fossify.messages.extensions.removeDiacriticsIfNeeded
 import org.fossify.messages.extensions.renameConversation
-import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
-import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.shouldUnarchive
 import org.fossify.messages.extensions.showWithAnimation
@@ -163,7 +159,6 @@ import org.fossify.messages.helpers.CAPTURE_PHOTO_INTENT
 import org.fossify.messages.helpers.CAPTURE_VIDEO_INTENT
 import org.fossify.messages.helpers.FILE_SIZE_NONE
 import org.fossify.messages.helpers.IS_LAUNCHED_FROM_SHORTCUT
-import org.fossify.messages.helpers.IS_RECYCLE_BIN
 import org.fossify.messages.helpers.MESSAGES_LIMIT
 import org.fossify.messages.helpers.PICK_CONTACT_INTENT
 import org.fossify.messages.helpers.PICK_DOCUMENT_INTENT
@@ -220,7 +215,6 @@ class ThreadActivity : SimpleActivity() {
     private var loadingOlderMessages = false
     private var allMessagesFetched = false
     private var isJumpingToMessage = false
-    private var isRecycleBin = false
     private var isUnknownSenderThread = false
     private var isLaunchedFromShortcut = false
 
@@ -266,7 +260,6 @@ class ThreadActivity : SimpleActivity() {
         intent.getStringExtra(THREAD_TITLE)?.let {
             binding.threadToolbar.title = it
         }
-        isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
 
         bus = EventBus.getDefault()
@@ -275,7 +268,6 @@ class ThreadActivity : SimpleActivity() {
         loadConversation()
         setupAttachmentPickerView()
         hideAttachmentPicker()
-        maybeSetupRecycleBinView()
     }
 
     override fun onResume() {
@@ -361,28 +353,26 @@ class ThreadActivity : SimpleActivity() {
         val archiveAvailable = config.isArchiveAvailable
         binding.threadToolbar.menu.apply {
             findItem(R.id.delete).isVisible = threadItems.isNotEmpty()
-            findItem(R.id.restore).isVisible = threadItems.isNotEmpty() && isRecycleBin
             findItem(R.id.archive).isVisible =
-                threadItems.isNotEmpty() && conversation?.isArchived == false && !isRecycleBin && archiveAvailable
+                threadItems.isNotEmpty() && conversation?.isArchived == false && archiveAvailable
             findItem(R.id.unarchive).isVisible =
-                threadItems.isNotEmpty() && conversation?.isArchived == true && !isRecycleBin && archiveAvailable
+                threadItems.isNotEmpty() && conversation?.isArchived == true && archiveAvailable
             findItem(R.id.rename_conversation).isVisible =
-                participants.size > 1 && conversation != null && !isRecycleBin
-            findItem(R.id.conversation_details).isVisible = conversation != null && !isRecycleBin
+                participants.size > 1 && conversation != null
+            findItem(R.id.conversation_details).isVisible = conversation != null
             findItem(R.id.block_number).title =
                 getString(org.fossify.commons.R.string.block_number)
-            findItem(R.id.block_number).isVisible = !isRecycleBin
             findItem(R.id.dial_number).isVisible =
-                participants.size == 1 && !isSpecialNumber() && !isRecycleBin
-            findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
-            findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+                participants.size == 1 && !isSpecialNumber()
+            findItem(R.id.manage_people).isVisible = !isSpecialNumber()
+            findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty()
 
             // allow saving number in cases when we don't have it stored yet
             findItem(R.id.add_number_to_contact).isVisible =
-                participants.size == 1 && participants.first().name == firstPhoneNumber && !isRecycleBin
+                participants.size == 1 && participants.first().name == firstPhoneNumber
             findItem(R.id.copy_number).isVisible =
-                participants.size == 1 && !firstPhoneNumber.isNullOrEmpty() && !isRecycleBin
-            findItem(R.id.move_to_known_senders).isVisible = isUnknownSenderThread && !isRecycleBin
+                participants.size == 1 && !firstPhoneNumber.isNullOrEmpty()
+            findItem(R.id.move_to_known_senders).isVisible = isUnknownSenderThread
         }
     }
 
@@ -422,7 +412,6 @@ class ThreadActivity : SimpleActivity() {
         when (menuItem.itemId) {
             R.id.block_number -> blockNumber()
             R.id.delete -> askConfirmDelete()
-            R.id.restore -> askConfirmRestoreAll()
             R.id.archive -> archiveConversation()
             R.id.unarchive -> unarchiveConversation()
             R.id.rename_conversation -> renameConversation()
@@ -473,15 +462,7 @@ class ThreadActivity : SimpleActivity() {
     private fun setupCachedMessages(callback: () -> Unit) {
         ensureBackgroundThread {
             messages = try {
-                if (isRecycleBin) {
-                    messagesDB.getThreadMessagesFromRecycleBin(threadId)
-                } else {
-                    if (config.useRecycleBin) {
-                        messagesDB.getNonRecycledThreadMessages(threadId)
-                    } else {
-                        messagesDB.getThreadMessages(threadId)
-                    }
-                }
+                messagesDB.getThreadMessages(threadId)
             } catch (e: Exception) {
                 emptyList()
             }
@@ -525,14 +506,7 @@ class ThreadActivity : SimpleActivity() {
             privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
 
             val cachedMessagesCode = messages.hashCode()
-            if (!isRecycleBin) {
-                messages = getMessages(threadId)
-                if (config.useRecycleBin) {
-                    val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId)
-                    messages = messages.filterNotInByKey(recycledMessages) { it.getStableId() }
-                }
-                messages = messages.toSortedMessages()
-            }
+            messages = getMessages(threadId).toSortedMessages()
 
             val providerParticipantsChanged = reconcileProviderParticipants()
             val hasParticipantWithoutName = participants.any { contact ->
@@ -594,10 +568,8 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
 
-            if (!isRecycleBin) {
-                messages.chunked(30).forEach { currentMessages ->
-                    messagesDB.insertMessages(*currentMessages.toTypedArray())
-                }
+            messages.chunked(30).forEach { currentMessages ->
+                messagesDB.insertMessages(*currentMessages.toTypedArray())
             }
 
             setupAdapter()
@@ -628,14 +600,7 @@ class ThreadActivity : SimpleActivity() {
                 activity = this,
                 recyclerView = binding.threadMessagesList,
                 itemClick = { handleItemClick(it) },
-                isRecycleBin = isRecycleBin,
-                deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
-                    deleteMessages(
-                        messages,
-                        toRecycleBin,
-                        fromRecycleBin
-                    )
-                }
+                deleteMessages = { messages -> deleteMessages(messages) }
             )
 
             binding.threadMessagesList.adapter = currAdapter
@@ -738,11 +703,7 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun deleteMessages(
-        messagesToRemove: List<Message>,
-        toRecycleBin: Boolean,
-        fromRecycleBin: Boolean,
-    ) {
+    private fun deleteMessages(messagesToRemove: List<Message>) {
         val messagesToRemoveSet = messagesToRemove.toSet()
         val deletePosition = threadItems.indexOf(messagesToRemove.first())
         messages = messages.toSortedMessages()
@@ -771,13 +732,7 @@ class ThreadActivity : SimpleActivity() {
                 deleteScheduledMessage(messageId)
                 cancelScheduleSendPendingIntent(messageId)
             } else {
-                if (toRecycleBin) {
-                    moveMessageToRecycleBin(messageId, message.isMMS)
-                } else if (fromRecycleBin) {
-                    restoreMessageFromRecycleBin(messageId, message.isMMS)
-                } else {
-                    deleteMessage(messageId, message.isMMS)
-                }
+                deleteMessage(messageId, message.isMMS)
             }
         }
         updateLastConversationMessage(threadId)
@@ -1041,7 +996,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getProviderThreadParticipants(): ArrayList<SimpleContact>? {
-        if (isRecycleBin || threadId <= 0L || hasOnlyScheduledMessages()) {
+        if (threadId <= 0L || hasOnlyScheduledMessages()) {
             return null
         }
 
@@ -1083,7 +1038,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun maybeDisableShortCodeReply() {
-        if (isSpecialNumber() && !isRecycleBin) {
+        if (isSpecialNumber()) {
             currentFocus?.clearFocus()
             hideKeyboard()
             binding.messageHolder.threadTypeMessage.text?.clear()
@@ -1218,23 +1173,7 @@ class ThreadActivity : SimpleActivity() {
         val confirmationMessage = R.string.delete_whole_conversation_confirmation
         ConfirmationDialog(this, getString(confirmationMessage)) {
             ensureBackgroundThread {
-                if (isRecycleBin) {
-                    emptyMessagesRecycleBinForConversation(threadId)
-                } else {
-                    deleteConversation(threadId)
-                }
-                runOnUiThread {
-                    refreshConversations()
-                    finish()
-                }
-            }
-        }
-    }
-
-    private fun askConfirmRestoreAll() {
-        ConfirmationDialog(this, getString(R.string.restore_confirmation)) {
-            ensureBackgroundThread {
-                restoreAllMessagesFromRecycleBinForConversation(threadId)
+                deleteConversation(threadId)
                 runOnUiThread {
                     refreshConversations()
                     finish()
@@ -1865,10 +1804,6 @@ class ThreadActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.ASYNC)
     fun refreshMessages(@Suppress("unused") event: Events.RefreshMessages) {
-        if (isRecycleBin) {
-            return
-        }
-
         refreshedSinceSent = true
         allMessagesFetched = false
 
@@ -1891,13 +1826,8 @@ class ThreadActivity : SimpleActivity() {
         }
 
         messages = newMessages.apply {
-            val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
-                .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
-            addAll(scheduledMessages)
-            if (config.useRecycleBin) {
-                val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId).toSet()
-                removeAll(recycledMessages)
-            }
+            // overdue scheduled messages stay visible until the alarm sends them
+            addAll(messagesDB.getScheduledThreadMessages(threadId))
         }.toSortedMessages()
 
         messages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
@@ -2151,12 +2081,6 @@ class ThreadActivity : SimpleActivity() {
         binding.messageHolder.attachmentPickerDivider.showWithAnimation()
         binding.messageHolder.attachmentPickerHolder.showWithAnimation()
         animateAttachmentButton(rotation = -135f)
-    }
-
-    private fun maybeSetupRecycleBinView() {
-        if (isRecycleBin) {
-            binding.messageHolder.root.beGone()
-        }
     }
 
     private fun hideAttachmentPicker() {

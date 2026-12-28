@@ -58,14 +58,8 @@
     <string name="no_archived_conversations">Non è stata trovata alcuna conversazione archiviata</string>
     <string name="archive_emptied_successfully">L\'archivio è stato svuotato con successo</string>
     <string name="empty_archive_confirmation">Sei sicuro/a di voler svuotare l\'archivio\? Tutte le conversazioni archiviate andranno perse definitivamente.</string>
-    <string name="restore">Ripristina</string>
-    <string name="restore_all_messages">Ripristina tutti i messaggi</string>
-    <string name="empty_recycle_bin_messages_confirmation">Sei sicuro/a di voler svuotare il Cestino\? I messaggi andranno persi definitivamente.</string>
-    <string name="skip_the_recycle_bin_messages">Salta il Cestino, elimina i messaggi direttamente</string>
     <string name="delete_whole_conversation_confirmation">Vuoi davvero eliminare tutti i messaggi di questa conversazione\?</string>
     <string name="archive_confirmation">Sei sicuro/a di voler archiviare %s\?</string>
-    <string name="restore_whole_conversation_confirmation">Sei sicuro/a di voler ripristinare tutti i messaggi di questa conversazione\?</string>
-    <string name="restore_confirmation">Sei sicuro/a di voler ripristinare %s\?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d conversazione</item>
         <item quantity="many">%d conversazioni</item>

@@ -10,7 +10,6 @@ import org.fossify.messages.messaging.runOffMainThread
 import org.fossify.messages.messaging.scheduledMessage
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Message
-import org.fossify.messages.models.RecycleBinMessage
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -69,15 +68,11 @@ class ContextSchedulingTest {
     }
 
     @Test
-    fun `rescheduling skips regular and recycled messages`() {
+    fun `rescheduling skips regular messages`() {
         store(
             scheduledMessage(id = 1L, millis = now + hour),
             scheduledMessage(id = 2L, millis = now + hour, isScheduled = false),
-            scheduledMessage(id = 3L, millis = now + hour),
         )
-        runOffMainThread {
-            context.messagesDB.insertRecycleBinEntry(RecycleBinMessage(3L, isMMS = false, deletedTS = now))
-        }
 
         runOffMainThread { context.rescheduleAllScheduledMessages() }
 

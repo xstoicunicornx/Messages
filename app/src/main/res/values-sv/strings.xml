@@ -57,14 +57,8 @@
     <string name="no_archived_conversations">Inga arkiverade konversationer hittades</string>
     <string name="archive_emptied_successfully">Arkivet har tömts</string>
     <string name="empty_archive_confirmation">Är du säker på att du vill tömma arkivet\? Alla arkiverade konversationer tas bort permanent.</string>
-    <string name="restore">Återställ</string>
-    <string name="restore_all_messages">Återställ alla meddelanden</string>
-    <string name="empty_recycle_bin_messages_confirmation">Är du säker på att du vill tömma papperskorgen\? Meddelandena tas bort permanent.</string>
-    <string name="skip_the_recycle_bin_messages">Hoppa över papperskorgen, ta bort meddelanden direkt</string>
     <string name="delete_whole_conversation_confirmation">Är du säker på att du vill ta bort alla meddelanden i den här konversationen\?</string>
     <string name="archive_confirmation">Är du säker på att du vill arkivera %s\?</string>
-    <string name="restore_whole_conversation_confirmation">Är du säker på att du vill återställa alla meddelanden i den här konversationen\?</string>
-    <string name="restore_confirmation">Är du säker på att du vill återställa %s\?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d konversation</item>
         <item quantity="other">%d konversationer</item>

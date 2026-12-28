@@ -55,10 +55,6 @@
     <string name="no_archived_conversations">Ingen arkiverede samtaler fundet</string>
     <string name="archive_emptied_successfully">Arkivet blev tømt</string>
     <string name="empty_archive_confirmation">Er du sikker på, at du vil tømme arkivet? Alle arkiverede samtaler slettes permanent.</string>
-    <string name="restore">Gendan</string>
-    <string name="restore_all_messages">Gendan alle beskeder</string>
-    <string name="empty_recycle_bin_messages_confirmation">Er du sikker på, at du vil tømme papirkurven? Beskederne slettes permanent.</string>
-    <string name="skip_the_recycle_bin_messages">Spring papirkurven over; slet beskeder direkte</string>
     <string name="delete_whole_conversation_confirmation">Er du sikker på, at du vil slette alle beskeder i denne samtale\?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d samtale</item>
@@ -69,8 +65,6 @@
         <item quantity="other">%d beskeder</item>
     </plurals>
     <string name="archive_confirmation">Er du sikker på, at du vil arkivere %s?</string>
-    <string name="restore_whole_conversation_confirmation">Er du sikker på, at du vil gendanne alle beskeder i denne samtale?</string>
-    <string name="restore_confirmation">Er du sikker på, at du vil gendanne %s?</string>
     <string name="keyword">Nøgleord</string>
     <string name="blocked_keywords">Blokerede nøgleord</string>
     <string name="manage_blocked_keywords">Administrér blokerede nøgleord</string>

@@ -4,7 +4,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Draft
-import org.fossify.messages.models.RecycleBinMessage
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -100,66 +99,40 @@ class ConversationsDaoTest {
     }
 
     @Test
-    fun `snippet skips newer messages that are in the recycle bin`() {
+    fun `snippet is the latest cached message of the thread`() {
         dao.insertOrUpdate(testConversation(1))
         dao.insertOrUpdate(testConversation(2, isArchived = true))
         messagesDao.insertMessages(
-            testMessage(1, threadId = 1, body = "visible", date = 10),
-            testMessage(2, threadId = 1, body = "recycled", date = 20),
-            testMessage(3, threadId = 2, body = "archived visible", date = 10),
-            testMessage(4, threadId = 2, body = "archived recycled", date = 20),
+            testMessage(1, threadId = 1, body = "older", date = 10),
+            testMessage(2, threadId = 1, body = "newer", date = 20),
+            testMessage(3, threadId = 2, body = "archived older", date = 10),
+            testMessage(4, threadId = 2, body = "archived newer", date = 20),
         )
-        messagesDao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
-        messagesDao.insertRecycleBinEntry(RecycleBinMessage(4, isMMS = false, deletedTS = 100))
 
-        assertEquals("visible", dao.getNonArchived().single().snippet)
-        assertEquals("archived visible", dao.getAllArchived().single().snippet)
+        assertEquals("newer", dao.getNonArchived().single().snippet)
+        assertEquals("archived newer", dao.getAllArchived().single().snippet)
     }
 
     @Test
-    fun `snippet falls back to the stored one when no message is visible`() {
+    fun `snippet falls back to the stored one when the thread has no cached messages`() {
         dao.insertOrUpdate(testConversation(1, snippet = "stored"))
         dao.insertOrUpdate(testConversation(2, snippet = "stored too"))
-        messagesDao.insertMessages(testMessage(1, threadId = 2))
-        messagesDao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
+        messagesDao.insertMessages(testMessage(1, threadId = 3))
 
         val snippets = dao.getNonArchived().associate { it.threadId to it.snippet }
         assertEquals(mapOf(1L to "stored", 2L to "stored too"), snippets)
     }
 
     @Test
-    fun `recycle bin view lists only threads with recycled messages and shows the latest recycled one`() {
-        dao.insertOrUpdate(testConversation(1))
-        dao.insertOrUpdate(testConversation(2))
-        dao.insertOrUpdate(testConversation(3, isArchived = true))
-        messagesDao.insertMessages(
-            testMessage(1, threadId = 1, body = "recycled old", date = 10),
-            testMessage(2, threadId = 1, body = "recycled new", date = 20),
-            testMessage(3, threadId = 1, body = "visible newest", date = 30),
-            testMessage(4, threadId = 2, body = "not recycled", date = 10),
-            testMessage(5, threadId = 3, body = "archived recycled", date = 10),
-        )
-        listOf(1L, 2L, 5L).forEach {
-            messagesDao.insertRecycleBinEntry(RecycleBinMessage(it, isMMS = false, deletedTS = 100))
-        }
-
-        val snippets = dao.getAllWithMessagesInRecycleBin().associate { it.threadId to it.snippet }
-
-        assertEquals(mapOf(1L to "recycled new", 3L to "archived recycled"), snippets)
-    }
-
-    @Test
-    fun `deleting a conversation does not touch its messages, recycle bin entries or draft`() {
+    fun `deleting a conversation does not touch its messages or draft`() {
         dao.insertOrUpdate(testConversation(1))
         messagesDao.insertMessages(testMessage(1, threadId = 1))
-        messagesDao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
         db.DraftsDao().insertOrUpdate(Draft(threadId = 1, body = "draft", date = 0))
 
         dao.deleteThreadId(1)
 
         assertNull(dao.getConversationWithThreadId(1))
         assertEquals(1, messagesDao.getThreadMessages(1).size)
-        assertEquals(1, messagesDao.getArchivedCount())
         assertNotNull(db.DraftsDao().getDraftById(1))
     }
 }

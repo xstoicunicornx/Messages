@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="restore">পুনরুদ্ধার করুন</string>
-    <string name="restore_all_messages">সমস্ত বার্তা পুনরুদ্ধার করুন</string>
-    <string name="empty_recycle_bin_messages_confirmation">আপনি কি রিসাইকেল বিন খালি করার বিষয়ে নিশ্চিত? বার্তা স্থায়ীভাবে হারিয়ে যাবে।</string>
     <string name="sender_and_message">প্রেরক এবং বার্তা</string>
     <string name="no_option_selected">আপনাকে অন্তত একটি আইটেম নির্বাচন করতে হবে</string>
     <string name="import_mms">এমএমএস ইমপোর্ট করুন</string>
@@ -41,7 +38,6 @@
     <string name="empty_archive">সমস্ত আর্কাইভ করা কথোপকথন মুছুন</string>
     <string name="archive">আর্কাইভ করুন</string>
     <string name="empty_archive_confirmation">আপনি কি নিশ্চিত যে আপনি আর্কাইভ খালি করতে চান? সমস্ত আর্কাইভ করা কথোপকথন স্থায়ীভাবে হারিয়ে যাবে।</string>
-    <string name="restore_whole_conversation_confirmation">আপনি কি এই কথোপকথনের সমস্ত বার্তা পুনরুদ্ধার করার বিষয়ে নিশ্চিত?</string>
     <plurals name="delete_conversations">
         <item quantity="one">%d টি কথোপকথন</item>
         <item quantity="other">%d গুলো কথোপকথন</item>
@@ -86,10 +82,8 @@
     <string name="loading_messages">বার্তা লোড হচ্ছে…</string>
     <string name="no_reply_support">প্রেরক উত্তর সমর্থন করে না</string>
     <string name="conversation_details">কথোপকথনের বিবরণ</string>
-    <string name="skip_the_recycle_bin_messages">রিসাইকেল বিন এড়িয়ে যান, সরাসরি বার্তা মুছুন</string>
     <string name="delete_whole_conversation_confirmation">আপনি কি এই কথোপকথনের সমস্ত বার্তা মুছে ফেলার বিষয়ে নিশ্চিত?</string>
     <string name="archive_confirmation">আপনি কি নিশ্চিত আপনি %s আর্কাইভ করতে চান?</string>
-    <string name="restore_confirmation">আপনি কি %s পুনরুদ্ধার করার বিষয়ে নিশ্চিত?</string>
     <string name="keyword">কীওয়ার্ড</string>
     <plurals name="delete_messages">
         <item quantity="one">%d টি বার্তা</item>

@@ -4,7 +4,6 @@
     <string name="archived_conversations">보관함</string>
     <string name="no_archived_conversations">보관한 대화가 없습니다</string>
     <string name="archive_emptied_successfully">보관함을 비웠습니다</string>
-    <string name="restore">복원</string>
     <string name="empty_archive_confirmation">보관함을 비우시겠습니까? 보관된 대화가 모두 영구적으로 삭제됩니다.</string>
     <string name="sender_and_message">보낸 사람 및 내용</string>
     <string name="sender_only">보낸 사람만</string>
@@ -57,13 +56,8 @@
     <string name="members">참여자</string>
     <string name="conversation_name">대화명</string>
     <string name="schedule_send_warning">휴대전화 전원을 켜 두고, 앱이 백그라운드에서 종료되지 않도록 설정하세요.</string>
-    <string name="skip_the_recycle_bin_messages">휴지통에 보관하지 않고 바로 삭제</string>
     <string name="delete_whole_conversation_confirmation">이 대화의 메시지를 모두 삭제하시겠습니까?</string>
-    <string name="empty_recycle_bin_messages_confirmation">휴지통을 비우시겠습니까? 모든 메시지가 영구적으로 삭제됩니다.</string>
-    <string name="restore_all_messages">모든 메시지 복원</string>
-    <string name="restore_whole_conversation_confirmation">이 대화의 모든 메시지를 복원하시겠습니까?</string>
     <string name="archive_confirmation">%s를 보관하시겠습니까?</string>
-    <string name="restore_confirmation">%s를 복원하시겠습니까?</string>
     <string name="blocked_keywords">차단된 키워드</string>
     <string name="keyword">키워드</string>
     <string name="manage_blocked_keywords">차단 키워드 관리</string>
