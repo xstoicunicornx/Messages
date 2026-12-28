@@ -50,6 +50,12 @@ class UnknownSendersActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        // the screen only exists while unknown senders are silenced
+        if (!config.silenceUnknownSenders) {
+            finish()
+            return
+        }
+
         setupTopAppBar(binding.unknownSendersAppbar, NavigationIcon.Arrow)
         SenderLookupCache.recheck()
         loadUnknownSenderConversations()

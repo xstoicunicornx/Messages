@@ -94,7 +94,9 @@ fun Context.shouldSilenceSender(address: String, threadId: Long): Boolean {
     return isUnknownThread(threadId, numbers, getPrivateContacts(), useCache = false)
 }
 
+// Chats are only treated as unknown while the silence unknown senders setting is on.
 fun Context.isUnknownSenderThread(threadId: Long): Boolean {
+    if (!config.silenceUnknownSenders) return false
     return isUnknownThread(threadId, getThreadNumbers(threadId), getPrivateContacts())
 }
 
@@ -107,10 +109,13 @@ fun Context.isUnknownConversation(conversation: Conversation, privateContacts: L
     return isUnknownThread(conversation.threadId, getConversationNumbers(conversation), privateContacts)
 }
 
-// Returns the known conversations first and the unknown ones second
+// Returns the known conversations first and the unknown ones second. With the silence unknown senders setting off,
+// every conversation is known.
 fun Context.partitionUnknownConversations(
     conversations: List<Conversation>,
 ): Pair<ArrayList<Conversation>, ArrayList<Conversation>> {
+    if (!config.silenceUnknownSenders) return Pair(ArrayList(conversations), ArrayList())
+
     val privateContacts = getPrivateContacts()
     val known = ArrayList<Conversation>()
     val unknown = ArrayList<Conversation>()

@@ -182,6 +182,7 @@ class UnknownSendersTest {
 
     @Test
     fun `conversations are split into known and unknown in order`() {
+        context.config.silenceUnknownSenders = true
         providers.addContact(friend)
         providers.addThread(3L, stranger, friend)
         val conversations = listOf(
@@ -251,12 +252,14 @@ class UnknownSendersTest {
 
     @Test
     fun `a chat is an unknown sender thread when its participants are unknown`() {
+        context.config.silenceUnknownSenders = true
         providers.addThread(threadId, stranger)
         assertTrue(context.isUnknownSenderThread(threadId))
     }
 
     @Test
     fun `a chat with a contact or no participants is not an unknown sender thread`() {
+        context.config.silenceUnknownSenders = true
         providers.addContact(friend)
         providers.addThread(threadId, stranger, friend)
         assertFalse(context.isUnknownSenderThread(threadId))
@@ -265,6 +268,7 @@ class UnknownSendersTest {
 
     @Test
     fun `moving a chat's numbers to known senders makes it known and keeps earlier ones`() {
+        context.config.silenceUnknownSenders = true
         context.config.knownSenders = setOf(friend)
         providers.addThread(threadId, stranger, "+15550100003")
         assertTrue(context.isUnknownSenderThread(threadId))
@@ -272,6 +276,22 @@ class UnknownSendersTest {
         context.moveToKnownSenders(context.getThreadNumbers(threadId))
 
         assertEquals(setOf(friend, stranger, "+15550100003"), context.config.knownSenders)
+        assertFalse(context.isUnknownSenderThread(threadId))
+    }
+
+    @Test
+    fun `with the setting off no conversation is filtered out`() {
+        val conversations = listOf(conversation(1L, stranger), conversation(2L, "+15550100004"))
+
+        val (known, unknown) = context.partitionUnknownConversations(conversations)
+
+        assertEquals(listOf(1L, 2L), known.map { it.threadId })
+        assertTrue(unknown.isEmpty())
+    }
+
+    @Test
+    fun `with the setting off no chat is an unknown sender thread`() {
+        providers.addThread(threadId, stranger)
         assertFalse(context.isUnknownSenderThread(threadId))
     }
 }
