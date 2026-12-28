@@ -248,4 +248,30 @@ class UnknownSendersTest {
 
         assertFalse(context.shouldSilenceSender(stranger, threadId))
     }
+
+    @Test
+    fun `a chat is an unknown sender thread when its participants are unknown`() {
+        providers.addThread(threadId, stranger)
+        assertTrue(context.isUnknownSenderThread(threadId))
+    }
+
+    @Test
+    fun `a chat with a contact or no participants is not an unknown sender thread`() {
+        providers.addContact(friend)
+        providers.addThread(threadId, stranger, friend)
+        assertFalse(context.isUnknownSenderThread(threadId))
+        assertFalse(context.isUnknownSenderThread(404L))
+    }
+
+    @Test
+    fun `moving a chat's numbers to known senders makes it known and keeps earlier ones`() {
+        context.config.knownSenders = setOf(friend)
+        providers.addThread(threadId, stranger, "+15550100003")
+        assertTrue(context.isUnknownSenderThread(threadId))
+
+        context.moveToKnownSenders(context.getThreadNumbers(threadId))
+
+        assertEquals(setOf(friend, stranger, "+15550100003"), context.config.knownSenders)
+        assertFalse(context.isUnknownSenderThread(threadId))
+    }
 }

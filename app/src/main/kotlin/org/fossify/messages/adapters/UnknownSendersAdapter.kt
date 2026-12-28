@@ -5,8 +5,8 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
-import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getConversationNumbers
+import org.fossify.messages.extensions.moveToKnownSenders
 import org.fossify.messages.helpers.SenderLookupCache
 import org.fossify.messages.helpers.refreshConversations
 
@@ -47,7 +47,7 @@ class UnknownSendersAdapter(
 
         ensureBackgroundThread {
             val numbers = conversations.flatMap { activity.getConversationNumbers(it) }
-            activity.config.knownSenders = activity.config.knownSenders.plus(numbers)
+            activity.moveToKnownSenders(numbers)
 
             val newList = currentList.toMutableList().apply { removeAll(conversations) }
             activity.runOnUiThread {

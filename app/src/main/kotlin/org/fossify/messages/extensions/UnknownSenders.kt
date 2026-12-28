@@ -7,9 +7,7 @@ import android.provider.Telephony.Mms
 import android.provider.Telephony.Sms
 import android.telephony.PhoneNumberUtils
 import org.fossify.commons.extensions.baseConfig
-import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.helpers.ContactLookupResult
-import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.helpers.SenderLookupCache
@@ -19,11 +17,6 @@ private val SENT_SMS_TYPES = listOf(
     Sms.MESSAGE_TYPE_SENT, Sms.MESSAGE_TYPE_OUTBOX, Sms.MESSAGE_TYPE_FAILED, Sms.MESSAGE_TYPE_QUEUED
 )
 private val SENT_MMS_BOXES = listOf(Mms.MESSAGE_BOX_SENT, Mms.MESSAGE_BOX_OUTBOX, Mms.MESSAGE_BOX_FAILED)
-
-fun Context.getPrivateContacts(): ArrayList<SimpleContact> {
-    val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-    return MyContactsContentProvider.getSimpleContacts(this, privateCursor)
-}
 
 // All of these query contacts or messages, so call them off the main thread.
 
@@ -47,6 +40,15 @@ fun Context.getConversationNumbers(conversation: Conversation): List<String> {
 
 // Includes failed and queued messages: trying to text someone is enough to know them.
 fun Context.hasSentMessageInThread(threadId: Long): Boolean {
+    fun hasAnyRow(uri: Uri, selection: String, selectionArgs: Array<String>): Boolean {
+        return try {
+            contentResolver.query(uri, arrayOf(BaseColumns._ID), selection, selectionArgs, null)
+                ?.use { it.moveToFirst() } ?: false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     val threadArgs = arrayOf(threadId.toString())
     return hasAnyRow(
         uri = Sms.CONTENT_URI,
@@ -57,15 +59,6 @@ fun Context.hasSentMessageInThread(threadId: Long): Boolean {
         selection = "${Mms.THREAD_ID} = ? AND ${Mms.MESSAGE_BOX} IN (${SENT_MMS_BOXES.joinToString()})",
         selectionArgs = threadArgs
     )
-}
-
-private fun Context.hasAnyRow(uri: Uri, selection: String, selectionArgs: Array<String>): Boolean {
-    return try {
-        contentResolver.query(uri, arrayOf(BaseColumns._ID), selection, selectionArgs, null)
-            ?.use { it.moveToFirst() } ?: false
-    } catch (_: Exception) {
-        false
-    }
 }
 
 // A thread is unknown when no participant is a contact or a known sender and we never sent a message in it, so a
@@ -99,6 +92,15 @@ fun Context.shouldSilenceSender(address: String, threadId: Long): Boolean {
     if (baseConfig.blockUnknownNumbers) return false
     val numbers = getThreadNumbers(threadId).ifEmpty { listOf(address) }
     return isUnknownThread(threadId, numbers, getPrivateContacts(), useCache = false)
+}
+
+fun Context.isUnknownSenderThread(threadId: Long): Boolean {
+    return isUnknownThread(threadId, getThreadNumbers(threadId), getPrivateContacts())
+}
+
+// Numbers stay known until the user clears the app's data, even if they're never saved as contacts.
+fun Context.moveToKnownSenders(numbers: List<String>) {
+    config.knownSenders = config.knownSenders.plus(numbers)
 }
 
 fun Context.isUnknownConversation(conversation: Conversation, privateContacts: List<SimpleContact>): Boolean {

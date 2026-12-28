@@ -114,6 +114,9 @@ import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.sendOverdueScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.getThreadNumbers
+import org.fossify.messages.extensions.isUnknownSenderThread
+import org.fossify.messages.extensions.moveToKnownSenders
 import org.fossify.messages.extensions.copyToUri
 import org.fossify.messages.extensions.createTemporaryThread
 import org.fossify.messages.extensions.deleteConversation
@@ -178,6 +181,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.buildThreadItems
 import org.fossify.messages.helpers.generateRandomId
 import org.fossify.messages.helpers.refreshConversations
+import org.fossify.messages.helpers.SenderLookupCache
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.cancelScheduleSendPendingIntent
 import org.fossify.messages.messaging.isLongMmsMessage
@@ -217,6 +221,7 @@ class ThreadActivity : SimpleActivity() {
     private var allMessagesFetched = false
     private var isJumpingToMessage = false
     private var isRecycleBin = false
+    private var isUnknownSenderThread = false
     private var isLaunchedFromShortcut = false
 
     private var isScheduledMessage: Boolean = false
@@ -284,6 +289,8 @@ class ThreadActivity : SimpleActivity() {
         isActivityVisible = true
 
         notificationManager.cancel(threadId.hashCode())
+        // the number may have been saved to contacts while we were away
+        SenderLookupCache.recheck()
 
         ensureBackgroundThread {
             val newConv = conversationsDB.getConversationWithThreadId(threadId)
@@ -375,6 +382,32 @@ class ThreadActivity : SimpleActivity() {
                 participants.size == 1 && participants.first().name == firstPhoneNumber && !isRecycleBin
             findItem(R.id.copy_number).isVisible =
                 participants.size == 1 && !firstPhoneNumber.isNullOrEmpty() && !isRecycleBin
+            findItem(R.id.move_to_known_senders).isVisible = isUnknownSenderThread && !isRecycleBin
+        }
+    }
+
+    // Checks contacts and messages, so the menu item shows up once the lookup is done
+    private fun refreshUnknownSenderState() {
+        ensureBackgroundThread {
+            val isUnknown = isUnknownSenderThread(threadId)
+            runOnUiThread {
+                if (isUnknown != isUnknownSenderThread) {
+                    isUnknownSenderThread = isUnknown
+                    refreshMenuItems()
+                }
+            }
+        }
+    }
+
+    private fun moveThreadToKnownSenders() {
+        ensureBackgroundThread {
+            val numbers = getThreadNumbers(threadId).ifEmpty { participants.getAddresses() }
+            moveToKnownSenders(numbers)
+            runOnUiThread {
+                isUnknownSenderThread = false
+                refreshMenuItems()
+            }
+            refreshConversations()
         }
     }
 
@@ -394,11 +427,20 @@ class ThreadActivity : SimpleActivity() {
             R.id.unarchive -> unarchiveConversation()
             R.id.rename_conversation -> renameConversation()
             R.id.conversation_details -> launchConversationDetails(threadId)
+            R.id.manage_people -> managePeople()
+            R.id.mark_as_unread -> markAsUnread()
+            else -> return handleNumberMenuItemAction(menuItem)
+        }
+
+        return true
+    }
+
+    private fun handleNumberMenuItemAction(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
             R.id.add_number_to_contact -> addNumberToContact()
             R.id.copy_number -> copyNumberToClipboard()
             R.id.dial_number -> dialNumber()
-            R.id.manage_people -> managePeople()
-            R.id.mark_as_unread -> markAsUnread()
+            R.id.move_to_known_senders -> moveThreadToKnownSenders()
             else -> return false
         }
 
@@ -607,6 +649,7 @@ class ThreadActivity : SimpleActivity() {
         runOnUiThread {
             threadItems = latestThreadItems
             refreshMenuItems()
+            refreshUnknownSenderState()
             getOrCreateThreadAdapter().apply {
                 val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
                 val lastPosition = itemCount - 1
@@ -1299,6 +1342,10 @@ class ThreadActivity : SimpleActivity() {
     private fun addNumberToContact() {
         val phoneNumber =
             participants.firstOrNull()?.phoneNumbers?.firstOrNull()?.normalizedNumber ?: return
+        // the contacts app may save it, so look it up again when we're back
+        ensureBackgroundThread {
+            getThreadNumbers(threadId).forEach { SenderLookupCache.markForRecheck(it) }
+        }
         Intent().apply {
             action = Intent.ACTION_INSERT_OR_EDIT
             type = "vnd.android.cursor.item/contact"

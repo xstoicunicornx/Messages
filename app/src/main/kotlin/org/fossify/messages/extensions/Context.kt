@@ -680,6 +680,11 @@ private fun Context.getThreadRecipientIds(threadId: Long): List<Int> {
     return recipientIds
 }
 
+fun Context.getPrivateContacts(): ArrayList<SimpleContact> {
+    val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+    return MyContactsContentProvider.getSimpleContacts(this, privateCursor)
+}
+
 fun Context.getThreadNumbers(threadId: Long): List<String> {
     return getThreadPhoneNumbers(getThreadRecipientIds(threadId)).filter { it.isNotBlank() }
 }
