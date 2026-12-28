@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.klinker.android.send_message.Settings
 import org.fossify.messages.R
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.models.Attachment
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -191,6 +192,25 @@ class MessagingTest {
         val delete = resolver.deleteStatements.single()
         assertEquals(Mms.CONTENT_URI, delete.uri)
         assertEquals(listOf("3"), delete.selectionArgs.toList())
+    }
+
+    @Test
+    fun `resending a failed mms as sms from the main thread removes the cached mms`() {
+        val failedMms = scheduledMessage(id = 3L, millis = 0L, isScheduled = false).copy(isMMS = true)
+        runOffMainThread { context.messagesDB.insertOrUpdate(failedMms) }
+
+        // the send button calls this on the main thread
+        context.sendMessageCompat("retry", listOf("5551234"), subId, emptyList(), 3L, true)
+
+        val deadline = System.currentTimeMillis() + 5_000
+        while (runOffMainThread { context.messagesDB.getAll() }.isNotEmpty() &&
+            System.currentTimeMillis() < deadline
+        ) {
+            Thread.sleep(10)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(runOffMainThread { context.messagesDB.getAll() }.isEmpty())
+        assertNull(ShadowToast.getTextOfLatestToast())
     }
 
     @Test

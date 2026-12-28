@@ -92,7 +92,8 @@ fun Context.sendMessageCompat(
                 messageId = messageId.takeUnless { messageIsMms }
             )
             if (messageId != null && messageIsMms) {
-                deleteMessage(messageId, true)
+                // sends start on the main thread, and deleteMessage also updates the Room cache
+                ensureBackgroundThread { deleteMessage(messageId, true) }
             }
         } catch (e: SmsException) {
             when (e.errorCode) {
