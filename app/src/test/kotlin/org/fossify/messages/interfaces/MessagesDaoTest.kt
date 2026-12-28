@@ -196,7 +196,6 @@ class MessagesDaoTest {
         assertEquals(64, message.status)
     }
 
-    @Ignore("BUG: getArchivedCount counts recycle bin entries whose message is no longer cached")
     @Test
     fun `recycle bin count matches the messages listed in the bin`() {
         dao.insertMessages(testMessage(1), testMessage(2))
