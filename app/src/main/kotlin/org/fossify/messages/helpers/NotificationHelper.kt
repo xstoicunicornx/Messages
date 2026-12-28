@@ -12,6 +12,7 @@ import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.RingtoneManager
+import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
@@ -48,18 +49,7 @@ class NotificationHelper(private val context: Context) {
         alertOnlyOnce: Boolean = false,
         fromSilencedSender: Boolean = false
     ) {
-        val hasCustomNotifications =
-            context.config.customNotifications.contains(threadId.toString())
-        val notificationChannelId = when {
-            hasCustomNotifications -> threadId.toString()
-            fromSilencedSender -> UNKNOWN_SENDERS_NOTIFICATION_CHANNEL_ID
-            else -> NOTIFICATION_CHANNEL_ID
-        }
-        when {
-            hasCustomNotifications -> {}
-            fromSilencedSender -> createUnknownSendersChannel()
-            else -> createChannel(notificationChannelId, context.getString(R.string.channel_received_sms))
-        }
+        val notificationChannelId = getMessageChannelId(threadId, fromSilencedSender)
 
         val notificationId = threadId.hashCode()
         val contentIntent = Intent(context, ThreadActivity::class.java).apply {
@@ -250,6 +240,21 @@ class NotificationHelper(private val context: Context) {
             setSound(soundUri, audioAttributes)
             enableVibration(true)
             notificationManager.createNotificationChannel(this)
+        }
+    }
+
+    /**
+     * Returns the channel for a message notification, creating it if needed. A conversation with custom
+     * notifications keeps its own channel even when the sender would be silenced.
+     */
+    @VisibleForTesting
+    internal fun getMessageChannelId(threadId: Long, fromSilencedSender: Boolean): String {
+        return when {
+            context.config.customNotifications.contains(threadId.toString()) -> threadId.toString()
+            fromSilencedSender -> UNKNOWN_SENDERS_NOTIFICATION_CHANNEL_ID.also { createUnknownSendersChannel() }
+            else -> NOTIFICATION_CHANNEL_ID.also {
+                createChannel(it, context.getString(R.string.channel_received_sms))
+            }
         }
     }
 

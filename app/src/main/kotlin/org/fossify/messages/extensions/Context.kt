@@ -662,7 +662,7 @@ fun Context.getThreadParticipants(
     return participants
 }
 
-fun Context.getThreadRecipientIds(threadId: Long): List<Int> {
+private fun Context.getThreadRecipientIds(threadId: Long): List<Int> {
     val recipientIds = ArrayList<Int>()
     queryCursor(
         uri = "${MmsSms.CONTENT_CONVERSATIONS_URI}?simple=true".toUri(),
@@ -678,6 +678,10 @@ fun Context.getThreadRecipientIds(threadId: Long): List<Int> {
     }
 
     return recipientIds
+}
+
+fun Context.getThreadNumbers(threadId: Long): List<String> {
+    return getThreadPhoneNumbers(getThreadRecipientIds(threadId)).filter { it.isNotBlank() }
 }
 
 fun Context.getThreadPhoneNumbers(recipientIds: List<Int>): ArrayList<String> {

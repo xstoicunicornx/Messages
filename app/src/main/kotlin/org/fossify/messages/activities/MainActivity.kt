@@ -234,7 +234,8 @@ class MainActivity : SimpleActivity() {
         if (hasUnread) {
             val dotStart = title.length + 2
             menuItem.title = SpannableString("$title  \u25CF").apply {
-                setSpan(ForegroundColorSpan(getProperPrimaryColor()), dotStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val dotColor = ForegroundColorSpan(getProperPrimaryColor())
+                setSpan(dotColor, dotStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             menuItem.contentDescription = getString(R.string.show_unknown_senders_unread)
         } else {

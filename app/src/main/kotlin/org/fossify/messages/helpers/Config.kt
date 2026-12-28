@@ -161,8 +161,4 @@ class Config(context: Context) : BaseConfig(context) {
     var knownSenders: Set<String>
         get() = prefs.getStringSet(KNOWN_SENDERS, HashSet<String>())!!
         set(knownSenders) = prefs.edit().putStringSet(KNOWN_SENDERS, knownSenders).apply()
-
-    fun addKnownSenders(numbers: List<String>) {
-        knownSenders = knownSenders.plus(numbers)
-    }
 }

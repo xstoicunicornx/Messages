@@ -7,7 +7,7 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getConversationNumbers
-import org.fossify.messages.extensions.markSenderForRecheck
+import org.fossify.messages.helpers.SenderLookupCache
 import org.fossify.messages.helpers.refreshConversations
 
 class UnknownSendersAdapter(
@@ -30,7 +30,7 @@ class UnknownSendersAdapter(
             R.id.cab_move_to_known_senders -> moveToKnownSenders()
             R.id.cab_add_number_to_contact -> {
                 // the contacts app may save it, so look it up again when we're back
-                getSelectedItems().firstOrNull()?.let { markSenderForRecheck(it.phoneNumber) }
+                getSelectedItems().firstOrNull()?.let { SenderLookupCache.markForRecheck(it.phoneNumber) }
                 super.actionItemPressed(id)
             }
 
@@ -47,7 +47,7 @@ class UnknownSendersAdapter(
 
         ensureBackgroundThread {
             val numbers = conversations.flatMap { activity.getConversationNumbers(it) }
-            activity.config.addKnownSenders(numbers)
+            activity.config.knownSenders = activity.config.knownSenders.plus(numbers)
 
             val newList = currentList.toMutableList().apply { removeAll(conversations) }
             activity.runOnUiThread {

@@ -14,11 +14,10 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.adapters.UnknownSendersAdapter
 import org.fossify.messages.databinding.ActivityUnknownSendersBinding
-import org.fossify.messages.extensions.clearSenderLookupCache
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
-import org.fossify.messages.extensions.filterUnknownConversations
-import org.fossify.messages.extensions.recheckSenders
+import org.fossify.messages.extensions.partitionUnknownConversations
+import org.fossify.messages.helpers.SenderLookupCache
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
@@ -52,7 +51,7 @@ class UnknownSendersActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupTopAppBar(binding.unknownSendersAppbar, NavigationIcon.Arrow)
-        recheckSenders()
+        SenderLookupCache.recheck()
         loadUnknownSenderConversations()
     }
 
@@ -65,24 +64,23 @@ class UnknownSendersActivity : SimpleActivity() {
         binding.unknownSendersToolbar.inflateMenu(R.menu.unknown_senders_menu)
         binding.unknownSendersToolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.refresh_known_senders -> refreshKnownSenders()
+                // the main list picks up the changes when it resumes
+                R.id.refresh_known_senders -> {
+                    SenderLookupCache.clear()
+                    loadUnknownSenderConversations()
+                }
+
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
         }
     }
 
-    // The main list picks up the changes when it resumes
-    private fun refreshKnownSenders() {
-        clearSenderLookupCache()
-        loadUnknownSenderConversations()
-    }
-
     private fun loadUnknownSenderConversations() {
         binding.conversationsProgressBar.show()
         ensureBackgroundThread {
             val conversations = try {
-                filterUnknownConversations(conversationsDB.getNonArchived(), unknown = true)
+                partitionUnknownConversations(conversationsDB.getNonArchived()).second
             } catch (_: Exception) {
                 ArrayList()
             }
@@ -94,6 +92,7 @@ class UnknownSendersActivity : SimpleActivity() {
         }
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private fun getOrCreateConversationsAdapter(): UnknownSendersAdapter {
         var currAdapter = binding.conversationsList.adapter
         if (currAdapter == null) {
@@ -101,7 +100,7 @@ class UnknownSendersActivity : SimpleActivity() {
             currAdapter = UnknownSendersAdapter(
                 activity = this,
                 recyclerView = binding.conversationsList,
-                onRefresh = { notifyDatasetChanged() },
+                onRefresh = { binding.conversationsList.adapter?.notifyDataSetChanged() },
                 itemClick = { handleConversationClick(it) }
             )
 
@@ -133,11 +132,6 @@ class UnknownSendersActivity : SimpleActivity() {
         binding.conversationsFastscroller.beGoneIf(show)
         binding.noConversationsPlaceholder.beVisibleIf(show)
         binding.noConversationsPlaceholder.setTextColor(getProperTextColor())
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
-    private fun notifyDatasetChanged() {
-        getOrCreateConversationsAdapter().notifyDataSetChanged()
     }
 
     private fun handleConversationClick(any: Any) {
