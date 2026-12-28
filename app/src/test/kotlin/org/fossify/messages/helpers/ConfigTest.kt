@@ -134,4 +134,20 @@ class ConfigTest {
         config.useSimpleCharacters = true
         assertEquals("Creme brulee a Zurich", context.removeDiacriticsIfNeeded("Crème brûlée à Zürich"))
     }
+
+    @Test
+    fun `unknown senders are not silenced and nobody is a known sender by default`() {
+        assertFalse(config.silenceUnknownSenders)
+        assertTrue(config.knownSenders.isEmpty())
+    }
+
+    @Test
+    fun `unknown sender settings persist`() {
+        config.silenceUnknownSenders = true
+        config.knownSenders = setOf("+15550100001", "+15550100002")
+
+        val reloaded = Config.newInstance(context)
+        assertTrue(reloaded.silenceUnknownSenders)
+        assertEquals(setOf("+15550100001", "+15550100002"), reloaded.knownSenders)
+    }
 }
