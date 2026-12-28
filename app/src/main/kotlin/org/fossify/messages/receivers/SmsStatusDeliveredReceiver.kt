@@ -97,7 +97,7 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
             val messageId = messageUri.lastPathSegment?.toLong() ?: 0L
             ensureBackgroundThread {
                 if (status != Sms.Sent.STATUS_NONE) {
-                    context.messagesDB.updateStatus(messageId, status)
+                    context.messagesDB.updateStatus(messageId, isMMS = false, status = status)
                 }
                 refreshMessages()
             }

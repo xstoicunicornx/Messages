@@ -9,6 +9,7 @@ import org.fossify.messages.interfaces.inMemoryMessagesDatabase
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -102,10 +103,48 @@ class MessagesDatabaseMigrationTest {
     }
 
     @Test
-    fun `migrating from 11 to the current version keeps all user data`() {
-        // A no-op until version 12 exists. When adding a migration, copy this test for the new
-        // version and extend insertUserData with the columns it touches.
+    fun `migrating from 11 keeps all user data`() {
         createDatabase(TEST_DB, 11).use { insertUserData(it) }
+
+        assertUserData(openWithRoom(TEST_DB))
+    }
+
+    @Test
+    fun `migrating from 11 keys messages and recycle bin entries by provider`() {
+        createDatabase(TEST_DB, 11).use {
+            insertUserData(it)
+            it.execSQL(
+                "INSERT INTO messages (id, body, type, status, participants, date, read, thread_id, is_mms, " +
+                    "attachment, sender_phone_number, sender_name, sender_photo_uri, subscription_id, is_scheduled) " +
+                    "VALUES (43, 'recycled mms', 1, -1, '[]', 91, 0, 5, 1, 'null', '+15550005', 'Ann', '', 0, 0)"
+            )
+            it.execSQL("INSERT INTO recycle_bin_messages (id, deleted_ts) VALUES (43, 1234)")
+            // Its message is no longer cached, as after clearAllMessagesIfNeeded().
+            it.execSQL("INSERT INTO recycle_bin_messages (id, deleted_ts) VALUES (44, 1234)")
+        }
+
+        val dao = openWithRoom(TEST_DB).MessagesDao()
+
+        val recycled = dao.getAllRecycleBinMessages().associate { it.id to it.isMMS }
+        assertEquals(mapOf(42L to false, 43L to true), recycled)
+        assertFalse(dao.getAll().single { it.id == 43L }.read)
+
+        // An SMS and an MMS sharing an id no longer replace each other, and the bin entry stays with the MMS.
+        dao.insertOrUpdate(dao.getAll().single { it.id == 43L }.copy(isMMS = false, body = "new sms"))
+        val bodies = dao.getThreadMessages(5).filter { it.id == 43L }.map { it.body }.toSet()
+        assertEquals(setOf("recycled mms", "new sms"), bodies)
+        assertEquals("recycled mms", dao.getAllRecycleBinMessages().single { it.id == 43L }.body)
+
+        // The orphaned entry is assumed to be an SMS and applies once that message is cached again.
+        dao.insertOrUpdate(dao.getAll().single { it.id == 42L }.copy(id = 44L, body = "recached sms"))
+        assertEquals("recached sms", dao.getAllRecycleBinMessages().single { it.id == 44L }.body)
+    }
+
+    @Test
+    fun `migrating from 12 to the current version keeps all user data`() {
+        // A no-op until version 13 exists. When adding a migration, copy this test for the new
+        // version and give it an insertUserData that matches that version's columns.
+        createDatabase(TEST_DB, 12).use { insertUserData(it, recycleBinHasIsMms = true) }
 
         assertUserData(openWithRoom(TEST_DB))
     }
@@ -157,7 +196,7 @@ class MessagesDatabaseMigrationTest {
         return db
     }
 
-    private fun insertUserData(db: SQLiteDatabase) {
+    private fun insertUserData(db: SQLiteDatabase, recycleBinHasIsMms: Boolean = false) {
         db.execSQL(
             "INSERT INTO conversations (thread_id, snippet, date, read, title, photo_uri, is_group_conversation, " +
                 "phone_number, is_scheduled, uses_custom_title, archived, unread_count) " +
@@ -168,7 +207,11 @@ class MessagesDatabaseMigrationTest {
                 "sender_phone_number, sender_name, sender_photo_uri, subscription_id, is_scheduled) " +
                 "VALUES (42, 'recycled body', 1, -1, '[]', 90, 1, 5, 0, 'null', '+15550005', 'Ann', '', 0, 0)"
         )
-        db.execSQL("INSERT INTO recycle_bin_messages (id, deleted_ts) VALUES (42, 1234)")
+        if (recycleBinHasIsMms) {
+            db.execSQL("INSERT INTO recycle_bin_messages (id, is_mms, deleted_ts) VALUES (42, 0, 1234)")
+        } else {
+            db.execSQL("INSERT INTO recycle_bin_messages (id, deleted_ts) VALUES (42, 1234)")
+        }
         db.execSQL("INSERT INTO drafts (thread_id, body, date) VALUES (5, 'unsent', 777)")
     }
 

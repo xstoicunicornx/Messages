@@ -75,7 +75,9 @@ class ContextSchedulingTest {
             scheduledMessage(id = 2L, millis = now + hour, isScheduled = false),
             scheduledMessage(id = 3L, millis = now + hour),
         )
-        runOffMainThread { context.messagesDB.insertRecycleBinEntry(RecycleBinMessage(3L, now)) }
+        runOffMainThread {
+            context.messagesDB.insertRecycleBinEntry(RecycleBinMessage(3L, isMMS = false, deletedTS = now))
+        }
 
         runOffMainThread { context.rescheduleAllScheduledMessages() }
 

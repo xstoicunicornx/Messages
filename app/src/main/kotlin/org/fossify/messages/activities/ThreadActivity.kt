@@ -729,9 +729,9 @@ class ThreadActivity : SimpleActivity() {
                 cancelScheduleSendPendingIntent(messageId)
             } else {
                 if (toRecycleBin) {
-                    moveMessageToRecycleBin(messageId)
+                    moveMessageToRecycleBin(messageId, message.isMMS)
                 } else if (fromRecycleBin) {
-                    restoreMessageFromRecycleBin(messageId)
+                    restoreMessageFromRecycleBin(messageId, message.isMMS)
                 } else {
                     deleteMessage(messageId, message.isMMS)
                 }
@@ -1612,6 +1612,10 @@ class ThreadActivity : SimpleActivity() {
                     )
                 }
                 scheduleMessage(message)
+                // an edit can switch between SMS and MMS, which is a separate row in the cache
+                scheduledMessage?.takeIf { it.isMMS != message.isMMS }?.let {
+                    messagesDB.delete(it.id, it.isMMS)
+                }
                 insertOrUpdateMessage(message)
 
                 runOnUiThread {

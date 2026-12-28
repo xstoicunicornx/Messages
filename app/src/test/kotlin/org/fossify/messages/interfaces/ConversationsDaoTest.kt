@@ -109,8 +109,8 @@ class ConversationsDaoTest {
             testMessage(3, threadId = 2, body = "archived visible", date = 10),
             testMessage(4, threadId = 2, body = "archived recycled", date = 20),
         )
-        messagesDao.insertRecycleBinEntry(RecycleBinMessage(2, deletedTS = 100))
-        messagesDao.insertRecycleBinEntry(RecycleBinMessage(4, deletedTS = 100))
+        messagesDao.insertRecycleBinEntry(RecycleBinMessage(2, isMMS = false, deletedTS = 100))
+        messagesDao.insertRecycleBinEntry(RecycleBinMessage(4, isMMS = false, deletedTS = 100))
 
         assertEquals("visible", dao.getNonArchived().single().snippet)
         assertEquals("archived visible", dao.getAllArchived().single().snippet)
@@ -121,7 +121,7 @@ class ConversationsDaoTest {
         dao.insertOrUpdate(testConversation(1, snippet = "stored"))
         dao.insertOrUpdate(testConversation(2, snippet = "stored too"))
         messagesDao.insertMessages(testMessage(1, threadId = 2))
-        messagesDao.insertRecycleBinEntry(RecycleBinMessage(1, deletedTS = 100))
+        messagesDao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
 
         val snippets = dao.getNonArchived().associate { it.threadId to it.snippet }
         assertEquals(mapOf(1L to "stored", 2L to "stored too"), snippets)
@@ -139,7 +139,9 @@ class ConversationsDaoTest {
             testMessage(4, threadId = 2, body = "not recycled", date = 10),
             testMessage(5, threadId = 3, body = "archived recycled", date = 10),
         )
-        listOf(1L, 2L, 5L).forEach { messagesDao.insertRecycleBinEntry(RecycleBinMessage(it, deletedTS = 100)) }
+        listOf(1L, 2L, 5L).forEach {
+            messagesDao.insertRecycleBinEntry(RecycleBinMessage(it, isMMS = false, deletedTS = 100))
+        }
 
         val snippets = dao.getAllWithMessagesInRecycleBin().associate { it.threadId to it.snippet }
 
@@ -150,7 +152,7 @@ class ConversationsDaoTest {
     fun `deleting a conversation does not touch its messages, recycle bin entries or draft`() {
         dao.insertOrUpdate(testConversation(1))
         messagesDao.insertMessages(testMessage(1, threadId = 1))
-        messagesDao.insertRecycleBinEntry(RecycleBinMessage(1, deletedTS = 100))
+        messagesDao.insertRecycleBinEntry(RecycleBinMessage(1, isMMS = false, deletedTS = 100))
         db.DraftsDao().insertOrUpdate(Draft(threadId = 1, body = "draft", date = 0))
 
         dao.deleteThreadId(1)

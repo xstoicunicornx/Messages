@@ -4,7 +4,6 @@ import android.provider.Telephony
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
@@ -12,10 +11,12 @@ import org.fossify.messages.helpers.generateStableId
 
 @Entity(
     tableName = "messages",
+    // SMS and MMS ids come from separate provider tables, so an id alone is not unique.
+    primaryKeys = ["id", "is_mms"],
     indices = [Index(value = ["thread_id", "date"])]
 )
 data class Message(
-    @PrimaryKey val id: Long,
+    @ColumnInfo(name = "id") val id: Long,
     @ColumnInfo(name = "body") val body: String,
     @ColumnInfo(name = "type") val type: Int,
     @ColumnInfo(name = "status") val status: Int,

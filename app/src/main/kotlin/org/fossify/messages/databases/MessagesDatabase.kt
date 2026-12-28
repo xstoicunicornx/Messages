@@ -30,7 +30,7 @@ import org.fossify.messages.models.RecycleBinMessage
         RecycleBinMessage::class,
         Draft::class
     ],
-    version = 11
+    version = 12
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
@@ -167,6 +167,48 @@ abstract class MessagesDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val messageColumns = "id, body, type, status, participants, date, read, thread_id, is_mms, " +
+                    "attachment, sender_phone_number, sender_name, sender_photo_uri, subscription_id, is_scheduled"
+                db.apply {
+                    execSQL(
+                        "CREATE TABLE IF NOT EXISTS `messages_new` (`id` INTEGER NOT NULL, `body` TEXT NOT NULL, " +
+                            "`type` INTEGER NOT NULL, `status` INTEGER NOT NULL, `participants` TEXT NOT NULL, " +
+                            "`date` INTEGER NOT NULL, `read` INTEGER NOT NULL, `thread_id` INTEGER NOT NULL, " +
+                            "`is_mms` INTEGER NOT NULL, `attachment` TEXT, `sender_phone_number` TEXT NOT NULL, " +
+                            "`sender_name` TEXT NOT NULL, `sender_photo_uri` TEXT NOT NULL, " +
+                            "`subscription_id` INTEGER NOT NULL, `is_scheduled` INTEGER NOT NULL, " +
+                            "PRIMARY KEY(`id`, `is_mms`))"
+                    )
+                    execSQL("INSERT INTO messages_new ($messageColumns) SELECT $messageColumns FROM messages")
+
+                    // Ids were unique before, so each entry takes is_mms from its cached message. Entries
+                    // whose message is not cached can't be told apart and are assumed to be SMS.
+                    execSQL(
+                        "CREATE TABLE IF NOT EXISTS `recycle_bin_messages_new` (`id` INTEGER NOT NULL, " +
+                            "`is_mms` INTEGER NOT NULL, `deleted_ts` INTEGER NOT NULL, PRIMARY KEY(`id`, `is_mms`))"
+                    )
+                    execSQL(
+                        "INSERT INTO recycle_bin_messages_new (id, is_mms, deleted_ts) " +
+                            "SELECT recycle_bin_messages.id, COALESCE(messages.is_mms, 0), " +
+                            "recycle_bin_messages.deleted_ts FROM recycle_bin_messages " +
+                            "LEFT OUTER JOIN messages ON messages.id = recycle_bin_messages.id"
+                    )
+
+                    execSQL("DROP TABLE messages")
+                    execSQL("ALTER TABLE messages_new RENAME TO messages")
+                    execSQL(
+                        "CREATE INDEX IF NOT EXISTS `index_messages_thread_id_date` " +
+                            "ON `messages` (`thread_id`, `date`)"
+                    )
+
+                    execSQL("DROP TABLE recycle_bin_messages")
+                    execSQL("ALTER TABLE recycle_bin_messages_new RENAME TO recycle_bin_messages")
+                }
+            }
+        }
+
         // Declared after the migrations so they are initialized when this array is built.
         internal val ALL_MIGRATIONS = arrayOf<Migration>(
             MIGRATION_1_2,
@@ -179,6 +221,7 @@ abstract class MessagesDatabase : RoomDatabase() {
             MIGRATION_8_9,
             MIGRATION_9_10,
             MIGRATION_10_11,
+            MIGRATION_11_12,
         )
     }
 }

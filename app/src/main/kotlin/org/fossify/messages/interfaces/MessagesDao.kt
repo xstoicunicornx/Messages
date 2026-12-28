@@ -26,59 +26,63 @@ interface MessagesDao {
     @Query("SELECT * FROM messages")
     fun getAll(): List<Message>
 
-    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NOT NULL")
+    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms WHERE recycle_bin_messages.id IS NOT NULL")
     fun getAllRecycleBinMessages(): List<Message>
 
-    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NULL AND is_scheduled = 1")
+    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms WHERE recycle_bin_messages.id IS NULL AND is_scheduled = 1")
     fun getAllScheduledMessages(): List<Message>
 
-    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NOT NULL AND recycle_bin_messages.deleted_ts < :timestamp")
+    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms WHERE recycle_bin_messages.id IS NOT NULL AND recycle_bin_messages.deleted_ts < :timestamp")
     fun getOldRecycleBinMessages(timestamp: Long): List<Message>
 
     @Query("SELECT * FROM messages WHERE thread_id = :threadId")
     fun getThreadMessages(threadId: Long): List<Message>
 
-    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NULL AND thread_id = :threadId")
+    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms WHERE recycle_bin_messages.id IS NULL AND thread_id = :threadId")
     fun getNonRecycledThreadMessages(threadId: Long): List<Message>
 
-    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NOT NULL AND thread_id = :threadId")
+    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms WHERE recycle_bin_messages.id IS NOT NULL AND thread_id = :threadId")
     fun getThreadMessagesFromRecycleBin(threadId: Long): List<Message>
 
-    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NULL AND thread_id = :threadId AND is_scheduled = 1")
+    @Query("SELECT messages.* FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms WHERE recycle_bin_messages.id IS NULL AND thread_id = :threadId AND is_scheduled = 1")
     fun getScheduledThreadMessages(threadId: Long): List<Message>
 
     @Query("SELECT * FROM messages WHERE thread_id = :threadId AND id = :messageId AND is_scheduled = 1")
     fun getScheduledMessageWithId(threadId: Long, messageId: Long): Message
 
-    @Query("SELECT COUNT(*) FROM recycle_bin_messages INNER JOIN messages ON messages.id = recycle_bin_messages.id")
+    @Query("SELECT COUNT(*) FROM recycle_bin_messages INNER JOIN messages ON messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms")
     fun getArchivedCount(): Int
 
     @Query("SELECT * FROM messages WHERE body LIKE :text")
     fun getMessagesWithText(text: String): List<Message>
 
-    @Query("UPDATE messages SET read = 1 WHERE id = :id")
-    fun markRead(id: Long)
+    @Query("UPDATE messages SET read = 1 WHERE id = :id AND is_mms = :isMMS")
+    fun markRead(id: Long, isMMS: Boolean)
 
     @Query("UPDATE messages SET read = 1 WHERE thread_id = :threadId")
     fun markThreadRead(threadId: Long)
 
-    @Query("UPDATE messages SET type = :type WHERE id = :id")
-    fun updateType(id: Long, type: Int): Int
+    @Query("UPDATE messages SET type = :type WHERE id = :id AND is_mms = :isMMS")
+    fun updateType(id: Long, isMMS: Boolean, type: Int): Int
 
-    @Query("UPDATE messages SET status = :status WHERE id = :id")
-    fun updateStatus(id: Long, status: Int): Int
+    @Query("UPDATE messages SET status = :status WHERE id = :id AND is_mms = :isMMS")
+    fun updateStatus(id: Long, isMMS: Boolean, status: Int): Int
 
     @Transaction
-    fun delete(id: Long) {
-        deleteFromMessages(id)
-        deleteFromRecycleBin(id)
+    fun delete(id: Long, isMMS: Boolean) {
+        deleteFromMessages(id, isMMS)
+        deleteFromRecycleBin(id, isMMS)
     }
 
-    @Query("DELETE FROM messages WHERE id = :id")
-    fun deleteFromMessages(id: Long)
+    @Query("DELETE FROM messages WHERE id = :id AND is_mms = :isMMS")
+    fun deleteFromMessages(id: Long, isMMS: Boolean)
 
-    @Query("DELETE FROM recycle_bin_messages WHERE id = :id")
-    fun deleteFromRecycleBin(id: Long)
+    // Scheduled ids are generated by the app and alarms only carry the id, so match it alone.
+    @Query("DELETE FROM messages WHERE id = :id AND is_scheduled = 1")
+    fun deleteScheduledMessage(id: Long)
+
+    @Query("DELETE FROM recycle_bin_messages WHERE id = :id AND is_mms = :isMMS")
+    fun deleteFromRecycleBin(id: Long, isMMS: Boolean)
 
     @Transaction
     fun deleteThreadMessages(threadId: Long) {
@@ -89,7 +93,7 @@ interface MessagesDao {
     @Query("DELETE FROM messages WHERE thread_id = :threadId")
     fun deleteAllThreadMessages(threadId: Long)
 
-    @Query("DELETE FROM recycle_bin_messages WHERE id IN (SELECT id FROM messages WHERE thread_id = :threadId)")
+    @Query("DELETE FROM recycle_bin_messages WHERE EXISTS (SELECT 1 FROM messages WHERE messages.id = recycle_bin_messages.id AND messages.is_mms = recycle_bin_messages.is_mms AND thread_id = :threadId)")
     fun deleteThreadMessagesFromRecycleBin(threadId: Long)
 
     @Query("DELETE FROM messages")
